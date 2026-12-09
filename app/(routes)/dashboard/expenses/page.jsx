@@ -1,40 +1,80 @@
 "use client";
+
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { useUser } from "@clerk/nextjs";
+import { desc, eq } from "drizzle-orm";
+import { Plus } from "lucide-react";
 import { db } from "@/Utils/dbConfig";
 import { Budgets, Expenses } from "@/Utils/schema";
-import { desc, eq } from "drizzle-orm";
-import React, { useEffect, useState } from "react";
 import ExpenseListTable from "./_components/ExpenseListTable";
-import { useUser } from "@clerk/nextjs";
+import { Button } from "@/components/ui/button";
 
 function ExpensesScreen() {
   const [expensesList, setExpensesList] = useState([]);
-  const { user } = useUser();
+  const [isLoading, setIsLoading] = useState(true);
+  const { user, isLoaded } = useUser();
 
   useEffect(() => {
-    user && getAllExpenses();
-  }, [user]);
-  /**
-   * Used to get All expenses belong to users
-   */
+    if (isLoaded && user?.primaryEmailAddress?.emailAddress) {
+      getAllExpenses();
+    } else if (isLoaded && !user) {
+      setIsLoading(false);
+    }
+  }, [isLoaded, user]);
+
   const getAllExpenses = async () => {
-    const result = await db
-      .select({
-        id: Expenses.id,
-        name: Expenses.name,
-        amount: Expenses.amount,
-        createdAt: Expenses.createdAt,
-      })
-      .from(Budgets)
-      .rightJoin(Expenses, eq(Budgets.id, Expenses.budgetId))
-      .where(eq(Budgets.createdBy, user?.primaryEmailAddress.emailAddress))
-      .orderBy(desc(Expenses.id));
-    setExpensesList(result);
+    setIsLoading(true);
+    try {
+      const email = user?.primaryEmailAddress?.emailAddress;
+      if (!email) return;
+
+      const result = await db
+        .select({
+          id: Expenses.id,
+          name: Expenses.name,
+          amount: Expenses.amount,
+          createdAt: Expenses.createdAt,
+          budgetName: Budgets.name,
+          budgetId: Budgets.id,
+        })
+        .from(Budgets)
+        .rightJoin(Expenses, eq(Budgets.id, Expenses.budgetId))
+        .where(eq(Budgets.createdBy, email))
+        .orderBy(desc(Expenses.id));
+
+      setExpensesList(result || []);
+    } catch {
+      setExpensesList([]);
+    } finally {
+      setIsLoading(false);
+    }
   };
+
   return (
-    <div className="p-10">
-      <h2 className="font-bold text-3xl">My Expenses</h2>
+    <div className="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8 space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
+        <div>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+            My Expenses
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Browse, filter, and manage every expense across your budget
+            envelopes.
+          </p>
+        </div>
+        <Link href="/dashboard/budgets">
+          <Button variant="outline" className="gap-1.5 font-semibold border-foreground/25 bg-surface">
+            <Plus className="h-4 w-4" />
+            Add via Budget
+          </Button>
+        </Link>
+      </div>
 
       <ExpenseListTable
+        title="All Recorded Expenses"
+        showFilter
+        isLoading={isLoading}
         refreshData={() => getAllExpenses()}
         expensesList={expensesList}
       />

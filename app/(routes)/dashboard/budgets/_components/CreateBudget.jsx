@@ -1,8 +1,8 @@
 "use client";
+
 import React, { useState } from "react";
 import {
   Dialog,
-  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -13,106 +13,170 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useUser } from "@clerk/nextjs";
+import { useTheme } from "next-themes";
 import { db } from "@/Utils/dbConfig";
 import { Budgets } from "@/Utils/schema";
 import EmojiPicker from "emoji-picker-react";
 import { toast } from "sonner";
+import { Plus } from "lucide-react";
+import { useCurrency } from "@/components/currency-provider";
 
 function CreateBudget({ refreshData }) {
-  const [emojiIcon, setEmojiIcon] = useState("😀");
+  const [open, setOpen] = useState(false);
+  const [emojiIcon, setEmojiIcon] = useState("📦");
   const [openEmojiPicker, setOpenEmojiPicker] = useState(false);
-
-  const [name, setName] = useState();
-  const [amount, setAmount] = useState();
+  const [name, setName] = useState("");
+  const [amount, setAmount] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   const { user } = useUser();
+  const { resolvedTheme } = useTheme();
+  const { currency } = useCurrency();
 
-  /**
-   * Used to Create New Budget
-   */
-  const onCreateBudget = async () => {
-    const result = await db
-      .insert(Budgets)
-      .values({
-        name: name,
-        amount: amount,
-        createdBy: user?.primaryEmailAddress?.emailAddress,
-        icon: emojiIcon,
-      })
-      .returning({ insertedId: Budgets.id });
+  const onCreateBudget = async (e) => {
+    e.preventDefault();
+    if (!name.trim() || !amount || Number(amount) <= 0) return;
 
-    if (result) {
-      refreshData();
-      toast("New Budget Created!");
+    setSubmitting(true);
+    try {
+      const result = await db
+        .insert(Budgets)
+        .values({
+          name: name.trim(),
+          amount: String(amount),
+          createdBy: user?.primaryEmailAddress?.emailAddress,
+          icon: emojiIcon,
+        })
+        .returning({ insertedId: Budgets.id });
+
+      if (result) {
+        setName("");
+        setAmount("");
+        setEmojiIcon("📦");
+        setOpenEmojiPicker(false);
+        setOpen(false);
+        refreshData();
+        toast.success("New budget envelope created.");
+      }
+    } catch {
+      toast.error("Could not create budget. Please try again.");
+    } finally {
+      setSubmitting(false);
     }
   };
+
   return (
-    <div>
-      <Dialog>
-        <DialogTrigger asChild>
-          <div
-            className="bg-slate-200 dark:bg-slate-400 p-10 rounded-md
-            items-center flex flex-col border-2 border-dashed
-            cursor-pointer hover:shadow-md"
-          >
-            <h2 className="text-3xl">+</h2>
-            <h2>Create New Budget</h2>
-          </div>
-        </DialogTrigger>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Create New Budget</DialogTitle>
-            <DialogDescription>
-              <div className="mt-5">
-                <Button
-                  variant="outline"
-                  className="text-lg"
-                  onClick={() => setOpenEmojiPicker(!openEmojiPicker)}
-                >
-                  {emojiIcon}
-                </Button>
-                <div className="absolute z-20">
-                  <EmojiPicker
-                    theme="dark"
-                    open={openEmojiPicker}
-                    onEmojiClick={(e) => {
-                      setEmojiIcon(e.emoji);
-                      setOpenEmojiPicker(false);
-                    }}
-                  />
-                </div>
-                <div className="mt-2">
-                  <h2 className="text-black font-medium my-1">Budget Name</h2>
-                  <Input
-                    placeholder="e.g. Home Decor"
-                    onChange={(e) => setName(e.target.value)}
-                  />
-                </div>
-                <div className="mt-2">
-                  <h2 className="text-black font-medium my-1">Budget Amount</h2>
-                  <Input
-                    type="number"
-                    placeholder="e.g. ₹5000"
-                    onChange={(e) => setAmount(e.target.value)}
-                  />
-                </div>
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        setOpen(nextOpen);
+        if (!nextOpen) setOpenEmojiPicker(false);
+      }}
+    >
+      <DialogTrigger asChild>
+        <button
+          type="button"
+          className="flex min-h-[156px] w-full flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed border-foreground/30 bg-surface p-6 text-center transition-colors hover:border-primary hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <span className="flex h-10 w-10 items-center justify-center rounded-sm border border-primary/30 bg-accent text-primary">
+            <Plus className="h-5 w-5" />
+          </span>
+          <span className="font-display text-base font-bold text-foreground">
+            Create New Budget
+          </span>
+          <span className="text-xs text-muted-foreground">
+            Set an icon, category name &amp; spending cap
+          </span>
+        </button>
+      </DialogTrigger>
+
+      <DialogContent className="sm:max-w-md bg-surface border-border">
+        <DialogHeader>
+          <DialogTitle className="font-display text-xl font-bold">
+            Create Budget Envelope
+          </DialogTitle>
+          <DialogDescription>
+            Define a category limit in {currency.code} ({currency.symbol}) to
+            anchor future expenses.
+          </DialogDescription>
+        </DialogHeader>
+
+        <form onSubmit={onCreateBudget} className="space-y-4 mt-2">
+          <div className="relative">
+            <span className="block text-sm font-medium text-foreground mb-1.5">
+              Envelope Icon
+            </span>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setOpenEmojiPicker((prev) => !prev)}
+              aria-label="Choose budget emoji icon"
+              className="h-11 px-4 text-xl border-input bg-background"
+            >
+              {emojiIcon}
+            </Button>
+            {openEmojiPicker && (
+              <div className="absolute left-0 top-full z-50 mt-2 shadow-xl">
+                <EmojiPicker
+                  theme={resolvedTheme === "dark" ? "dark" : "light"}
+                  open={openEmojiPicker}
+                  onEmojiClick={(e) => {
+                    setEmojiIcon(e.emoji);
+                    setOpenEmojiPicker(false);
+                  }}
+                />
               </div>
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter className="sm:justify-start">
-            <DialogClose asChild>
-              <Button
-                disabled={!(name && amount)}
-                onClick={() => onCreateBudget()}
-                className="mt-5 w-full"
-              >
-                Create Budget
-              </Button>
-            </DialogClose>
+            )}
+          </div>
+
+          <div>
+            <label
+              htmlFor="create-budget-name"
+              className="block text-sm font-medium text-foreground mb-1.5"
+            >
+              Budget Name
+            </label>
+            <Input
+              id="create-budget-name"
+              value={name}
+              placeholder="e.g. Groceries & Pantry"
+              onChange={(e) => setName(e.target.value)}
+              required
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="create-budget-amount"
+              className="block text-sm font-medium text-foreground mb-1.5"
+            >
+              Budget Amount ({currency.symbol} {currency.code})
+            </label>
+            <Input
+              id="create-budget-amount"
+              type="number"
+              min="1"
+              step="any"
+              value={amount}
+              placeholder={`e.g. ${currency.code === "INR" ? "5000" : "350"}`}
+              onChange={(e) => setAmount(e.target.value)}
+              className="font-mono tabular-nums"
+              required
+            />
+          </div>
+
+          <DialogFooter className="pt-2">
+            <Button
+              type="submit"
+              disabled={!name.trim() || !amount || Number(amount) <= 0 || submitting}
+              className="w-full font-semibold"
+            >
+              {submitting ? "Creating..." : "Create Budget"}
+            </Button>
           </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </div>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }
 
