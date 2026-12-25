@@ -4,11 +4,13 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useUser } from "@clerk/nextjs";
 import { desc, eq, getTableColumns, sql } from "drizzle-orm";
-import { ArrowRight, Plus } from "lucide-react";
+import { ArrowRight, Plus, Upload } from "lucide-react";
 import { db } from "@/Utils/dbConfig";
 import { Budgets, Expenses } from "@/Utils/schema";
 import CardInfo from "./_components/CardInfo";
+import PacingStrip from "./_components/PacingStrip";
 import BarChartDashboard from "./_components/BarChartDashboard";
+import QuickLogBar from "./_components/QuickLogBar";
 import BudgetItem from "./budgets/_components/BudgetItem";
 import ExpenseListTable from "./expenses/_components/ExpenseListTable";
 import { Button } from "@/components/ui/button";
@@ -91,15 +93,27 @@ function Dashboard() {
           </p>
         </div>
 
-        <Link href="/dashboard/budgets">
-          <Button className="gap-1.5 font-semibold">
-            <Plus className="h-4 w-4" />
-            Manage budgets
-          </Button>
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href="/dashboard/expenses/import">
+            <Button variant="outline" className="gap-1.5 font-semibold border-foreground/25 bg-surface">
+              <Upload className="h-4 w-4" />
+              Bulk import
+            </Button>
+          </Link>
+          <Link href="/dashboard/budgets">
+            <Button className="gap-1.5 font-semibold">
+              <Plus className="h-4 w-4" />
+              Manage budgets
+            </Button>
+          </Link>
+        </div>
       </div>
 
+      <QuickLogBar budgetList={budgetList} refreshData={() => getBudgetList()} />
+
       <CardInfo budgetList={budgetList} isLoading={isLoading} />
+
+      <PacingStrip budgetList={budgetList} isLoading={isLoading} />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-8 space-y-6">

@@ -250,6 +250,13 @@ Signature interactive and operational pattern pairing category status stamps, ut
 - **Status Stamps & Utilization Track:** `On Track` / `Clear` stamps pair `15%` `Clearance Green` tint with `40%` border; `Over Limit` / `Over` stamps pair `15%` `Vermilion Stamp` tint with `40%` border. Progress bars sit inside a `10px–12px` bordered `Bone Secondary` track (`2px` radius) that fills in `Postal Cobalt`, shifting to `Vermilion Stamp` at `≥85%` utilization or overspend.
 - **Responsive Ledger Table:** Sticky `Bone Secondary` uppercase headers (`12px`, `0.04em` tracking) above tabular-numeral rows (`14px`–`16px` vertical padding), transforming at `<560px` container width into `12px`-padded bordered row cards with `data-label` uppercase prefixes.
 
+### AI Quick-Log, Pacing Dispatch & Bulk Staging Ledger
+Operate-mode extensions that reuse existing hairline surfaces, `6px`/`2px` geometry, and semantic status tokens:
+- **Quick-Log & Confirmation Slip (`QuickLogBar`):** Compact single-row input bar on `Stock Surface` (`#FCFBF8` / `#191B1F`) with receipt image picker and `Parse` CTA. Parsed drafts reveal a `1px` `border-dashed` Confirmation Slip on `Uncoated Bone` / `Carbon Press` with `HIGH` (`clearance`), `MEDIUM` (`primary`), or `LOW` (`stamp`) confidence badges (`12px` uppercase mono), editable Item/Amount/Date/Envelope fields, and a `Remember merchant` checkbox.
+- **Pacing Dispatch Strip (`PacingStrip`):** Compact hairline-bordered strip above the dashboard chart/table split displaying 1–2 concise pacing callouts styled with `clearance`/`primary`/`stamp` border+tint tokens beside `Day X/Y · Z% month elapsed` in `JetBrains Mono` (`tabular-nums`). No eyebrow kicker.
+- **Bulk Import Staging Workbench (`BulkImportWorkbench`):** Three-tab source selector (`CSV / PDF File`, `Receipt Images`, `Paste Lines`), dashed upload dropzone, mono summary bar, bulk envelope toolbar, and responsive `.ledger-table-wrapper` staging table with `DUPLICATE` (`stamp`), `RULE MATCH` (`clearance`), `AI MATCH` (`primary`), and `NEEDS ENVELOPE` (`muted`) status stamps.
+- **Smart Filter Chips (`ExpenseListTable`):** Preserves keyword search as default; adds a `Smart filter` button alongside active filter chips (`border-primary/30 bg-accent text-primary text-xs font-mono`) and a one-click `Clear smart filter` action.
+
 ## Do's and Don'ts
 
 ### Do:

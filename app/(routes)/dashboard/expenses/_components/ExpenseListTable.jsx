@@ -2,13 +2,16 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
+import moment from "moment";
 import { eq } from "drizzle-orm";
-import { Search, Trash2 } from "lucide-react";
+import { Loader2, Search, Sparkles, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { db } from "@/Utils/dbConfig";
 import { Expenses } from "@/Utils/schema";
 import { useCurrency } from "@/components/currency-provider";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { applySmartFilter } from "@/lib/pacing";
 
 function ExpenseListTable({
   expensesList = [],
@@ -17,13 +20,20 @@ function ExpenseListTable({
   showFilter = false,
   isLoading = false,
 }) {
-  const { formatAmount } = useCurrency();
+  const { currency, formatAmount } = useCurrency();
   const [query, setQuery] = useState("");
   const [deletingId, setDeletingId] = useState(null);
+  const [smartFilter, setSmartFilter] = useState(null);
+  const [smartBudgets, setSmartBudgets] = useState([]);
+  const [smartLoading, setSmartLoading] = useState(false);
+  const [smartError, setSmartError] = useState("");
 
   const hasBudgetCol = expensesList.some((item) => item?.budgetName);
 
   const filteredExpenses = useMemo(() => {
+    if (smartFilter) {
+      return applySmartFilter(expensesList, smartFilter);
+    }
     const q = query.trim().toLowerCase();
     if (!q) return expensesList;
     return expensesList.filter(
@@ -32,7 +42,80 @@ function ExpenseListTable({
         item?.budgetName?.toLowerCase().includes(q) ||
         item?.createdAt?.toLowerCase().includes(q)
     );
-  }, [expensesList, query]);
+  }, [expensesList, query, smartFilter]);
+
+  const budgetNameById = useMemo(() => {
+    const map = new Map();
+    smartBudgets.forEach((b) => map.set(Number(b.id), b.name));
+    expensesList.forEach((e) => {
+      if (e?.budgetId && e?.budgetName) map.set(Number(e.budgetId), e.budgetName);
+    });
+    return map;
+  }, [smartBudgets, expensesList]);
+
+  const filterChips = useMemo(() => {
+    if (!smartFilter) return [];
+    const chips = [];
+    if (smartFilter.budgetIds?.length) {
+      const names = smartFilter.budgetIds
+        .map((id) => budgetNameById.get(Number(id)) || `Envelope #${id}`)
+        .join(", ");
+      chips.push(`Envelope: ${names}`);
+    }
+    if (smartFilter.minAmount !== null && smartFilter.minAmount !== undefined) {
+      chips.push(`Min: ${formatAmount(smartFilter.minAmount)}`);
+    }
+    if (smartFilter.maxAmount !== null && smartFilter.maxAmount !== undefined) {
+      chips.push(`Max: ${formatAmount(smartFilter.maxAmount)}`);
+    }
+    if (smartFilter.dateFrom || smartFilter.dateTo) {
+      chips.push(
+        `Dates: ${smartFilter.dateFrom || "any"} → ${smartFilter.dateTo || "any"}`
+      );
+    }
+    if (smartFilter.textQuery) {
+      chips.push(`Contains: "${smartFilter.textQuery}"`);
+    }
+    return chips;
+  }, [smartFilter, budgetNameById, formatAmount]);
+
+  const runSmartFilter = async () => {
+    const q = query.trim();
+    if (!q || smartLoading) return;
+
+    setSmartLoading(true);
+    setSmartError("");
+    try {
+      const res = await fetch("/api/ai/query-filter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          query: q,
+          currencyCode: currency.code,
+          todayIso: moment().format("YYYY-MM-DD"),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setSmartError(
+          data?.error || "Smart filter unavailable. Keyword filtering remains active."
+        );
+        return;
+      }
+      setSmartBudgets(data.budgets || []);
+      setSmartFilter(data.filter);
+    } catch {
+      setSmartError("Network error. Keyword filtering remains active.");
+    } finally {
+      setSmartLoading(false);
+    }
+  };
+
+  const clearSmartFilter = () => {
+    setSmartFilter(null);
+    setSmartError("");
+    setQuery("");
+  };
 
   const deleteExpense = async (expense) => {
     setDeletingId(expense.id);
@@ -67,19 +150,79 @@ function ExpenseListTable({
         </div>
 
         {showFilter && (
-          <div className="relative w-full sm:w-64">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Filter by name or budget..."
-              aria-label="Filter expenses"
-              className="h-9 pl-8 text-sm bg-background"
-            />
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            <div className="relative flex-1 sm:w-72">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                type="search"
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  if (smartFilter) setSmartFilter(null);
+                  if (smartError) setSmartError("");
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && query.trim()) {
+                    e.preventDefault();
+                    runSmartFilter();
+                  }
+                }}
+                placeholder='Search or "food over 500 this month"'
+                aria-label="Filter expenses"
+                className="h-9 pl-8 text-sm bg-background"
+              />
+            </div>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={!query.trim() || smartLoading}
+              onClick={runSmartFilter}
+              className="h-9 gap-1.5 shrink-0"
+            >
+              {smartLoading ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Sparkles className="h-3.5 w-3.5 text-primary" />
+              )}
+              Smart filter
+            </Button>
           </div>
         )}
       </div>
+
+      {showFilter && (smartFilter || smartError) && (
+        <div className="border-b border-border bg-background/60 px-5 py-2.5 space-y-1.5">
+          {smartError && (
+            <p role="alert" className="text-xs text-stamp">
+              {smartError}
+            </p>
+          )}
+          {smartFilter && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold text-foreground">
+                {smartFilter.summaryLabel}
+              </span>
+              {filterChips.map((chip) => (
+                <span
+                  key={chip}
+                  className="inline-flex items-center rounded-sm border border-primary/30 bg-accent px-2 py-0.5 font-mono text-xs text-primary"
+                >
+                  {chip}
+                </span>
+              ))}
+              <button
+                type="button"
+                onClick={clearSmartFilter}
+                className="inline-flex items-center gap-1 rounded-sm border border-border bg-surface px-2 py-0.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <X className="h-3 w-3" />
+                Clear smart filter
+              </button>
+            </div>
+          )}
+        </div>
+      )}
 
       {isLoading ? (
         <div className="p-5 space-y-3">
@@ -92,7 +235,9 @@ function ExpenseListTable({
         </div>
       ) : filteredExpenses.length === 0 ? (
         <div className="px-6 py-10 text-center text-sm text-muted-foreground">
-          {query.trim()
+          {smartFilter
+            ? `No expenses matching smart filter "${smartFilter.summaryLabel}".`
+            : query.trim()
             ? `No expenses matching "${query.trim()}".`
             : "No expenses recorded yet."}
         </div>

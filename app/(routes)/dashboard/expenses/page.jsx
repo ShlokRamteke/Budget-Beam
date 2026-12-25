@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useUser } from "@clerk/nextjs";
 import { desc, eq } from "drizzle-orm";
-import { Plus } from "lucide-react";
+import { Plus, Upload } from "lucide-react";
 import { db } from "@/Utils/dbConfig";
 import { Budgets, Expenses } from "@/Utils/schema";
 import ExpenseListTable from "./_components/ExpenseListTable";
@@ -63,12 +63,20 @@ function ExpensesScreen() {
             envelopes.
           </p>
         </div>
-        <Link href="/dashboard/budgets">
-          <Button variant="outline" className="gap-1.5 font-semibold border-foreground/25 bg-surface">
-            <Plus className="h-4 w-4" />
-            Add via Budget
-          </Button>
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href="/dashboard/expenses/import">
+            <Button className="gap-1.5 font-semibold">
+              <Upload className="h-4 w-4" />
+              Bulk Import
+            </Button>
+          </Link>
+          <Link href="/dashboard/budgets">
+            <Button variant="outline" className="gap-1.5 font-semibold border-foreground/25 bg-surface">
+              <Plus className="h-4 w-4" />
+              Add via Budget
+            </Button>
+          </Link>
+        </div>
       </div>
 
       <ExpenseListTable

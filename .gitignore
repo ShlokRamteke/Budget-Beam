@@ -46,6 +46,7 @@ next-env.d.ts
 .codex/
 .claude/
 .cursor/
+phases/
 .impeccable/config.local.json
 .impeccable/hook.cache.json
 .impeccable/mocks/
