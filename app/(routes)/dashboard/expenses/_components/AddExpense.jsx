@@ -1,67 +1,120 @@
+"use client";
+
+import React, { useState } from "react";
+import { Loader2, Plus } from "lucide-react";
+import moment from "moment";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { db } from "@/Utils/dbConfig";
-import { Budgets, Expenses } from "@/Utils/schema";
-import { Loader } from "lucide-react";
-import moment from "moment";
-import React, { useState } from "react";
-import { toast } from "sonner";
+import { useCurrency } from "@/components/currency-provider";
 
-function AddExpense({ budgetId, user, refreshData }) {
-  const [name, setName] = useState();
-  const [amount, setAmount] = useState();
+function AddExpense({ budgetId, refreshData }) {
+  const [name, setName] = useState("");
+  const [amount, setAmount] = useState("");
   const [loading, setLoading] = useState(false);
-  /**
-   * Used to Add New Expense
-   */
-  const addNewExpense = async () => {
-    setLoading(true);
-    const result = await db
-      .insert(Expenses)
-      .values({
-        name: name,
-        amount: amount,
-        budgetId: budgetId,
-        createdAt: moment().format("DD/MM/yyy"),
-      })
-      .returning({ insertedId: Budgets.id });
+  const { currency } = useCurrency();
 
-    setAmount("");
-    setName("");
-    if (result) {
+  const addNewExpense = async (e) => {
+    e.preventDefault();
+    if (!name.trim() || !amount || Number(amount) <= 0) return;
+
+    setLoading(true);
+    try {
+      const res = await fetch("/api/expenses", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: name.trim(),
+          amount: Number(amount),
+          budgetId: Number(budgetId),
+          createdAt: moment().format("DD/MM/YYYY"),
+        }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        toast.error(data?.error || "Could not log expense. Please try again.");
+        return;
+      }
+
+      setAmount("");
+      setName("");
+      refreshData?.();
+      toast.success("New expense logged.");
+    } catch {
+      toast.error("Could not log expense. Please try again.");
+    } finally {
       setLoading(false);
-      refreshData();
-      toast("New Expense Added!");
     }
-    setLoading(false);
   };
+
   return (
-    <div className="border p-5 rounded-lg">
-      <h2 className="font-bold text-lg">Add Expense</h2>
-      <div className="mt-2">
-        <h2 className="text-black font-medium my-1">Expense Name</h2>
+    <form
+      onSubmit={addNewExpense}
+      className="rounded-md border border-border bg-surface p-5 space-y-4"
+    >
+      <div>
+        <h2 className="font-display text-lg font-bold text-foreground">
+          Log Expense
+        </h2>
+        <p className="text-xs text-muted-foreground">
+          Record a debit against this budget envelope ({currency.code}).
+        </p>
+      </div>
+
+      <div>
+        <label
+          htmlFor="add-expense-name"
+          className="block text-sm font-medium text-foreground mb-1.5"
+        >
+          Expense Name
+        </label>
         <Input
-          placeholder="e.g. Bedroom Decor"
+          id="add-expense-name"
+          placeholder="e.g. Weekly groceries"
           value={name}
           onChange={(e) => setName(e.target.value)}
+          required
         />
       </div>
-      <div className="mt-2">
-        <h2 className="text-black font-medium my-1">Expense Amount</h2>
+
+      <div>
+        <label
+          htmlFor="add-expense-amount"
+          className="block text-sm font-medium text-foreground mb-1.5"
+        >
+          Amount ({currency.symbol} {currency.code})
+        </label>
         <Input
-          placeholder="e.g. 1000"
+          id="add-expense-amount"
+          type="number"
+          min="0.01"
+          step="any"
+          placeholder={`e.g. ${currency.code === "INR" ? "1000" : "45"}`}
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
+          className="font-mono tabular-nums"
+          required
         />
       </div>
+
       <Button
-        disabled={!(name && amount) || loading}
-        onClick={() => addNewExpense()}
-        className="mt-3 w-full"
+        type="submit"
+        disabled={!name.trim() || !amount || Number(amount) <= 0 || loading}
+        className="w-full gap-1.5 font-semibold"
       >
-        {loading ? <Loader className="animate-spin" /> : "Add New Expense"}
+        {loading ? (
+          <>
+            <Loader2 className="h-4 w-4 animate-spin" />
+            Saving...
+          </>
+        ) : (
+          <>
+            <Plus className="h-4 w-4" />
+            Add Expense
+          </>
+        )}
       </Button>
-    </div>
+    </form>
   );
 }
 

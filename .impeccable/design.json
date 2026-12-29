@@ -1,0 +1,570 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-29T11:17:00Z",
+  "title": "Design System: BudgetBeam",
+  "extensions": {
+    "colorMeta": {
+      "postal-cobalt": {
+        "role": "primary",
+        "displayName": "Postal Cobalt",
+        "canonical": "hsl(224 76% 48%)",
+        "tonalRamp": [
+          "#111C3B",
+          "#172E6D",
+          "#173FAB",
+          "#1F52E0",
+          "#547CE8",
+          "#8AA5EF",
+          "#C0CDF1",
+          "#EBEFF9"
+        ]
+      },
+      "postal-cobalt-tint": {
+        "role": "primary",
+        "displayName": "Postal Cobalt Tint",
+        "canonical": "hsl(224 65% 94%)",
+        "tonalRamp": [
+          "#141E38",
+          "#1E3167",
+          "#2244A0",
+          "#2D59D2",
+          "#5F81DD",
+          "#92A9E8",
+          "#C4CFEE",
+          "#ECEFF8"
+        ]
+      },
+      "postal-cobalt-deep": {
+        "role": "primary",
+        "displayName": "Postal Cobalt Deep",
+        "canonical": "hsl(224 76% 35%)",
+        "tonalRamp": [
+          "#111C3B",
+          "#172E6D",
+          "#173FAB",
+          "#1F52E0",
+          "#547CE8",
+          "#8AA5EF",
+          "#C0CDF1",
+          "#EBEFF9"
+        ]
+      },
+      "vermilion-stamp": {
+        "role": "secondary",
+        "displayName": "Vermilion Stamp",
+        "canonical": "hsl(13 76% 50%)",
+        "tonalRamp": [
+          "#3B1A11",
+          "#6D2A17",
+          "#AB3717",
+          "#E0491F",
+          "#E87454",
+          "#EFA08A",
+          "#F1CBC0",
+          "#F9EEEB"
+        ]
+      },
+      "destructive-ink": {
+        "role": "secondary",
+        "displayName": "Destructive Ink",
+        "canonical": "hsl(10 78% 46%)",
+        "tonalRamp": [
+          "#3C1811",
+          "#6E2516",
+          "#AC2F15",
+          "#E33D1C",
+          "#EA6C53",
+          "#F09A89",
+          "#F2C8BF",
+          "#F9EDEB"
+        ]
+      },
+      "clearance-green": {
+        "role": "secondary",
+        "displayName": "Clearance Green",
+        "canonical": "hsl(142 71% 29%)",
+        "tonalRamp": [
+          "#133A21",
+          "#1A6A38",
+          "#1CA64F",
+          "#25DA67",
+          "#59E38C",
+          "#8EECB0",
+          "#C2F0D3",
+          "#ECF9F1"
+        ]
+      },
+      "uncoated-bone": {
+        "role": "neutral",
+        "displayName": "Uncoated Bone",
+        "canonical": "hsl(44 41% 95%)",
+        "tonalRamp": [
+          "#322C1B",
+          "#594D2B",
+          "#897339",
+          "#B4984B",
+          "#C6B176",
+          "#D8C9A2",
+          "#E6DFCB",
+          "#F6F4EE"
+        ]
+      },
+      "stock-surface": {
+        "role": "neutral",
+        "displayName": "Stock Surface",
+        "canonical": "hsl(44 36% 98%)",
+        "tonalRamp": [
+          "#302B1C",
+          "#574C2E",
+          "#84713E",
+          "#AD9552",
+          "#C1AE7B",
+          "#D5C8A5",
+          "#E4DECD",
+          "#F6F4EF"
+        ]
+      },
+      "press-ink": {
+        "role": "neutral",
+        "displayName": "Press Ink",
+        "canonical": "hsl(60 3% 8%)",
+        "tonalRamp": [
+          "#272725",
+          "#444441",
+          "#64645E",
+          "#83837C",
+          "#A1A19B",
+          "#BFBFBB",
+          "#DADAD8",
+          "#F3F3F2"
+        ]
+      },
+      "bone-secondary": {
+        "role": "neutral",
+        "displayName": "Bone Secondary",
+        "canonical": "hsl(42 25% 90%)",
+        "tonalRamp": [
+          "#2D291F",
+          "#504834",
+          "#796B49",
+          "#9F8C60",
+          "#B6A886",
+          "#CDC3AC",
+          "#E1DCD1",
+          "#F5F3F0"
+        ]
+      },
+      "bone-muted": {
+        "role": "neutral",
+        "displayName": "Bone Muted",
+        "canonical": "hsl(42 20% 89%)",
+        "tonalRamp": [
+          "#2C2821",
+          "#4E4737",
+          "#74694E",
+          "#998A66",
+          "#B1A68B",
+          "#CAC2AF",
+          "#DFDBD2",
+          "#F4F3F0"
+        ]
+      },
+      "slate-graphite": {
+        "role": "neutral",
+        "displayName": "Slate Graphite",
+        "canonical": "hsl(45 5% 36%)",
+        "tonalRamp": [
+          "#282725",
+          "#45443F",
+          "#66635C",
+          "#868379",
+          "#A3A199",
+          "#C0BEB9",
+          "#DADAD7",
+          "#F3F2F2"
+        ]
+      },
+      "hairline-rule": {
+        "role": "neutral",
+        "displayName": "Hairline Rule",
+        "canonical": "hsl(42 14% 78%)",
+        "tonalRamp": [
+          "#2A2822",
+          "#4A453A",
+          "#6E6653",
+          "#91876E",
+          "#ACA491",
+          "#C6C0B3",
+          "#DDDBD4",
+          "#F4F3F1"
+        ]
+      },
+      "input-rule": {
+        "role": "neutral",
+        "displayName": "Input Rule",
+        "canonical": "hsl(42 14% 76%)",
+        "tonalRamp": [
+          "#2A2822",
+          "#4A453A",
+          "#6E6653",
+          "#91876E",
+          "#ACA491",
+          "#C6C0B3",
+          "#DDDBD4",
+          "#F4F3F1"
+        ]
+      },
+      "primary-ink-paper": {
+        "role": "neutral",
+        "displayName": "Primary Ink Paper",
+        "canonical": "hsl(44 41% 97%)",
+        "tonalRamp": [
+          "#322C1B",
+          "#594D2B",
+          "#897339",
+          "#B4984B",
+          "#C6B176",
+          "#D8C9A2",
+          "#E6DFCB",
+          "#F6F4EE"
+        ]
+      },
+      "carbon-press": {
+        "role": "neutral",
+        "displayName": "Carbon Press",
+        "canonical": "hsl(225 10% 8%)",
+        "tonalRamp": [
+          "#232529",
+          "#3D3F48",
+          "#575C6B",
+          "#73798C",
+          "#9499A8",
+          "#B6B9C3",
+          "#D5D7DC",
+          "#F1F2F3"
+        ]
+      },
+      "carbon-surface": {
+        "role": "neutral",
+        "displayName": "Carbon Surface",
+        "canonical": "hsl(225 10% 11%)",
+        "tonalRamp": [
+          "#232529",
+          "#3D3F48",
+          "#575C6B",
+          "#73798C",
+          "#9499A8",
+          "#B6B9C3",
+          "#D5D7DC",
+          "#F1F2F3"
+        ]
+      },
+      "warm-newsprint": {
+        "role": "neutral",
+        "displayName": "Warm Newsprint",
+        "canonical": "hsl(43 27% 93%)",
+        "tonalRamp": [
+          "#2E291F",
+          "#524933",
+          "#7B6C47",
+          "#A28E5D",
+          "#B8A984",
+          "#CFC4AB",
+          "#E2DDD0",
+          "#F5F3F0"
+        ]
+      },
+      "luminous-cobalt": {
+        "role": "primary",
+        "displayName": "Luminous Cobalt",
+        "canonical": "hsl(217 91% 65%)",
+        "tonalRamp": [
+          "#0D203F",
+          "#0F3676",
+          "#094CB9",
+          "#0B64F4",
+          "#468AF6",
+          "#80AFF9",
+          "#BBD2F6",
+          "#EAF0FB"
+        ]
+      },
+      "luminous-vermilion": {
+        "role": "secondary",
+        "displayName": "Luminous Vermilion",
+        "canonical": "hsl(13 95% 63%)",
+        "tonalRamp": [
+          "#40170C",
+          "#78240D",
+          "#BD2D05",
+          "#F93B06",
+          "#FA6A42",
+          "#FC997E",
+          "#F8C7BA",
+          "#FBEDEA"
+        ]
+      },
+      "luminous-clearance": {
+        "role": "secondary",
+        "displayName": "Luminous Clearance",
+        "canonical": "hsl(158 64% 52%)",
+        "tonalRamp": [
+          "#15382B",
+          "#1E664C",
+          "#239F71",
+          "#2ED195",
+          "#60DCAF",
+          "#92E7C8",
+          "#C4EEDE",
+          "#ECF8F4"
+        ]
+      },
+      "carbon-muted": {
+        "role": "neutral",
+        "displayName": "Carbon Muted",
+        "canonical": "hsl(225 9% 16%)",
+        "tonalRamp": [
+          "#242529",
+          "#3D4047",
+          "#585D6A",
+          "#747A8B",
+          "#959AA7",
+          "#B7BAC3",
+          "#D6D7DC",
+          "#F1F2F3"
+        ]
+      },
+      "newsprint-muted": {
+        "role": "neutral",
+        "displayName": "Newsprint Muted",
+        "canonical": "hsl(42 10% 66%)",
+        "tonalRamp": [
+          "#292723",
+          "#48453D",
+          "#6B6557",
+          "#8C8573",
+          "#A8A294",
+          "#C3BFB6",
+          "#DCDAD5",
+          "#F3F3F1"
+        ]
+      },
+      "carbon-rule": {
+        "role": "neutral",
+        "displayName": "Carbon Rule",
+        "canonical": "hsl(225 9% 22%)",
+        "tonalRamp": [
+          "#242529",
+          "#3D4047",
+          "#585D6A",
+          "#747A8B",
+          "#959AA7",
+          "#B7BAC3",
+          "#D6D7DC",
+          "#F1F2F3"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hero thesis headline with balanced wrapping across Persuade landing views."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section headlines, auth shell titles, and dashboard workspace page titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Envelope card headers, chart titles, expense ledger headings, and modal titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Lead explanations constrained to 44ch-58ch, form copy, and expense descriptions."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase KPI cell titles, table column headers, and form field labels."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Tabular currency figures, utilization percentages, date stamps, and envelope codes."
+      }
+    },
+    "shadows": [
+      {
+        "name": "ledger",
+        "value": "0 1px 2px rgba(20, 20, 19, 0.06), 0 8px 24px -12px rgba(20, 20, 19, 0.12)",
+        "purpose": "Light-mode lift on the interactive ParcelLedgerPreview workbench."
+      },
+      {
+        "name": "ledger-dark",
+        "value": "0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 28px -12px rgba(0, 0, 0, 0.5)",
+        "purpose": "Dark-mode lift on the interactive ParcelLedgerPreview workbench."
+      }
+    ],
+    "motion": [
+      {
+        "name": "color-shift",
+        "value": "150ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Button, border, and table row hover color transitions."
+      },
+      {
+        "name": "meter-fill",
+        "value": "300ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Envelope utilization progress bar width and threshold color shift."
+      },
+      {
+        "name": "dialog-ease",
+        "value": "200ms ease-out",
+        "purpose": "Modal dialogs and Radix accordion open/close timing."
+      }
+    ],
+    "breakpoints": [
+      { "name": "ledger-stack", "value": "560px" },
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" },
+      { "name": "2xl", "value": "1400px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Default Postal Cobalt action button for dashboard workflows and form submissions.",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\"><span>Manage budgets</span><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 8px 16px; border-radius: var(--radius, 0.375rem); border: 1px solid hsl(var(--foreground, 60 3% 8%) / 0.2); background-color: hsl(var(--primary, 224 76% 48%)); color: hsl(var(--primary-foreground, 44 41% 97%)); font-family: 'Public Sans', system-ui, sans-serif; font-size: 0.875rem; font-weight: 600; cursor: pointer; transition: opacity 0.15s ease, background-color 0.15s ease; } .ds-btn-primary:hover { opacity: 0.9; } .ds-btn-primary:focus-visible { outline: 2px solid hsl(var(--ring, 224 76% 48%)); outline-offset: 2px; }"
+    },
+    {
+      "name": "Stamp Action Button",
+      "kind": "button",
+      "refersTo": "button-stamp",
+      "description": "High-contrast Vermilion Stamp CTA framed in Press Ink for Postal Cobalt dispatch bands.",
+      "html": "<button type=\"button\" class=\"ds-btn-stamp\"><span>Create free account</span><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></button>",
+      "css": ".ds-btn-stamp { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 24px; border-radius: var(--radius, 0.375rem); border: 2px solid hsl(var(--foreground, 60 3% 8%)); background-color: hsl(var(--stamp, 13 76% 50%)); color: hsl(var(--stamp-foreground, 44 41% 98%)); font-family: 'Public Sans', system-ui, sans-serif; font-size: 0.9375rem; font-weight: 600; cursor: pointer; transition: opacity 0.15s ease; } .ds-btn-stamp:hover { opacity: 0.9; } .ds-btn-stamp:focus-visible { outline: 2px solid hsl(var(--ring, 224 76% 48%)); outline-offset: 2px; }"
+    },
+    {
+      "name": "Outline Switcher Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Compact Stock Surface utility control for currency switching and theme toggles.",
+      "html": "<button type=\"button\" class=\"ds-btn-outline\"><span class=\"ds-btn-outline-symbol\">₹</span><span>INR</span><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></button>",
+      "css": ".ds-btn-outline { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: var(--radius, 0.375rem); border: 1px solid hsl(var(--foreground, 60 3% 8%) / 0.25); background-color: hsl(var(--surface, 44 36% 98%)); color: hsl(var(--foreground, 60 3% 8%)); font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.75rem; font-weight: 600; letter-spacing: -0.02em; cursor: pointer; transition: background-color 0.15s ease; } .ds-btn-outline-symbol { color: hsl(var(--primary, 224 76% 48%)); } .ds-btn-outline:hover { background-color: hsl(var(--secondary, 42 25% 90%)); } .ds-btn-outline:focus-visible { outline: 2px solid hsl(var(--ring, 224 76% 48%)); outline-offset: 2px; }"
+    },
+    {
+      "name": "Ledger Text & Numeric Input",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Uncoated Bone entry field with Vermilion Stamp caret and tabular numeric formatting.",
+      "html": "<div class=\"ds-input-group\"><input type=\"text\" class=\"ds-input\" placeholder=\"Sample expense (e.g. Coffee)\" aria-label=\"Expense name\" /><input type=\"number\" class=\"ds-input ds-input-mono\" placeholder=\"Amount ₹\" aria-label=\"Expense amount\" /></div>",
+      "css": ".ds-input-group { display: grid; grid-template-columns: 1fr 132px; gap: 8px; } .ds-input { height: 40px; width: 100%; border-radius: var(--radius, 0.375rem); border: 1px solid hsl(var(--input, 42 14% 76%)); background-color: hsl(var(--background, 44 41% 95%)); color: hsl(var(--foreground, 60 3% 8%)); caret-color: hsl(var(--stamp, 13 76% 50%)); padding: 8px 12px; font-family: 'Public Sans', system-ui, sans-serif; font-size: 0.875rem; transition: border-color 0.15s ease; } .ds-input-mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; } .ds-input::placeholder { color: hsl(var(--muted-foreground, 45 5% 36%)); } .ds-input:focus-visible { outline: 2px solid hsl(var(--ring, 224 76% 48%)); outline-offset: 2px; }"
+    },
+    {
+      "name": "Envelope Budget Card",
+      "kind": "card",
+      "refersTo": "card-surface",
+      "description": "Flat Stock Surface envelope summary card with hairline border, mono tallies, and calibrated fill bar.",
+      "html": "<article class=\"ds-envelope-card\"><div class=\"ds-envelope-top\"><div class=\"ds-envelope-id\"><span class=\"ds-envelope-icon\" aria-hidden=\"true\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m15 11-1 9\"/><path d=\"m19 11-4-7\"/><path d=\"M2 11h20\"/><path d=\"m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4\"/><path d=\"M4.5 15.5h15\"/><path d=\"m5 11 4-7\"/><path d=\"m9 11 1 9\"/></svg></span><div><h3 class=\"ds-envelope-title\">Groceries &amp; Pantry</h3><p class=\"ds-envelope-meta\">3 expenses</p></div></div><div class=\"ds-envelope-cap\"><p class=\"ds-envelope-total\">₹12,000</p><p class=\"ds-envelope-pct\">57% used</p></div></div><div class=\"ds-envelope-stats\"><span class=\"ds-envelope-spent\">₹6,800 spent</span><span class=\"ds-envelope-left\">₹5,200 left</span></div><div class=\"ds-meter-track\"><div class=\"ds-meter-fill\" style=\"width: 57%\"></div></div></article>",
+      "css": ".ds-envelope-card { border-radius: var(--radius, 0.375rem); border: 1px solid hsl(var(--border, 42 14% 78%)); background-color: hsl(var(--surface, 44 36% 98%)); color: hsl(var(--foreground, 60 3% 8%)); padding: 20px; transition: border-color 0.15s ease; } .ds-envelope-card:hover { border-color: hsl(var(--primary, 224 76% 48%) / 0.6); } .ds-envelope-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; } .ds-envelope-id { display: flex; align-items: center; gap: 12px; } .ds-envelope-icon { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: calc(var(--radius, 0.375rem) - 4px); border: 1px solid hsl(var(--border, 42 14% 78%)); background-color: hsl(var(--secondary, 42 25% 90%)); color: hsl(var(--primary, 224 76% 48%)); } .ds-envelope-title { margin: 0; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 1rem; font-weight: 700; } .ds-envelope-meta { margin: 2px 0 0; font-size: 0.75rem; color: hsl(var(--muted-foreground, 45 5% 36%)); } .ds-envelope-cap { text-align: right; } .ds-envelope-total { margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 1rem; font-weight: 700; font-variant-numeric: tabular-nums; color: hsl(var(--primary, 224 76% 48%)); } .ds-envelope-pct { margin: 2px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 0.6875rem; font-variant-numeric: tabular-nums; color: hsl(var(--muted-foreground, 45 5% 36%)); } .ds-envelope-stats { display: flex; justify-content: space-between; margin: 20px 0 8px; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; font-variant-numeric: tabular-nums; } .ds-envelope-spent { color: hsl(var(--muted-foreground, 45 5% 36%)); } .ds-envelope-left { font-weight: 600; color: hsl(var(--clearance, 142 71% 29%)); } .ds-meter-track { height: 10px; width: 100%; overflow: hidden; border-radius: calc(var(--radius, 0.375rem) - 4px); border: 1px solid hsl(var(--foreground, 60 3% 8%) / 0.15); background-color: hsl(var(--secondary, 42 25% 90%)); } .ds-meter-fill { height: 100%; background-color: hsl(var(--primary, 224 76% 48%)); transition: width 0.3s ease; }"
+    },
+    {
+      "name": "Status Stamp Badge",
+      "kind": "chip",
+      "refersTo": "status-stamp-clear",
+      "description": "Sharp 2px-radius monospace ledger stamp indicating envelope clearance or overspend.",
+      "html": "<div class=\"ds-stamp-row\"><span class=\"ds-stamp-clear\">On Track</span><span class=\"ds-stamp-over\">Over Limit</span></div>",
+      "css": ".ds-stamp-row { display: flex; align-items: center; gap: 8px; } .ds-stamp-clear, .ds-stamp-over { display: inline-block; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; padding: 3px 10px; border-radius: calc(var(--radius, 0.375rem) - 4px); } .ds-stamp-clear { background-color: hsl(var(--clearance, 142 71% 29%) / 0.15); color: hsl(var(--clearance, 142 71% 29%)); border: 1px solid hsl(var(--clearance, 142 71% 29%) / 0.4); } .ds-stamp-over { background-color: hsl(var(--stamp, 13 76% 50%) / 0.15); color: hsl(var(--stamp, 13 76% 50%)); border: 1px solid hsl(var(--stamp, 13 76% 50%) / 0.4); }"
+    },
+    {
+      "name": "Sidebar Navigation Item",
+      "kind": "nav",
+      "refersTo": "card-surface",
+      "description": "Workspace sidebar route link showing Postal Cobalt Tint active state alongside muted inactive link.",
+      "html": "<nav class=\"ds-nav-list\" aria-label=\"Workspace routes\"><a href=\"#overview\" class=\"ds-nav-item ds-nav-active\" aria-current=\"page\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/></svg><span>Overview</span></a><a href=\"#budgets\" class=\"ds-nav-item\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z\"/><path d=\"M2 9v1c0 1.1.9 2 2 2h1\"/></svg><span>Budgets</span></a></nav>",
+      "css": ".ds-nav-list { display: flex; flex-direction: column; gap: 6px; width: 220px; } .ds-nav-item { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: var(--radius, 0.375rem); border: 1px solid transparent; font-family: 'Public Sans', system-ui, sans-serif; font-size: 0.875rem; font-weight: 500; text-decoration: none; color: hsl(var(--muted-foreground, 45 5% 36%)); transition: background-color 0.15s ease, color 0.15s ease; } .ds-nav-item:hover { background-color: hsl(var(--secondary, 42 25% 90%)); color: hsl(var(--foreground, 60 3% 8%)); } .ds-nav-active, .ds-nav-active:hover { background-color: hsl(var(--accent, 224 65% 94%)); color: hsl(var(--primary, 224 76% 48%)); border-color: hsl(var(--primary, 224 76% 48%) / 0.3); font-weight: 600; } .ds-nav-item:focus-visible { outline: 2px solid hsl(var(--ring, 224 76% 48%)); outline-offset: 2px; }"
+    },
+    {
+      "name": "Parcel Tally Strip",
+      "kind": "custom",
+      "refersTo": "card-surface",
+      "description": "Divided multi-cell summary strip displaying Allocated, Spent, and Remaining runway in tabular monospace.",
+      "html": "<section class=\"ds-tally-strip\" aria-label=\"Budget summary totals\"><div class=\"ds-tally-cell\"><p class=\"ds-tally-label\">Allocated</p><p class=\"ds-tally-value\">₹12,000</p></div><div class=\"ds-tally-cell\"><p class=\"ds-tally-label\">Spent</p><p class=\"ds-tally-value\">₹6,800</p></div><div class=\"ds-tally-cell\"><p class=\"ds-tally-label\">Remaining</p><p class=\"ds-tally-value ds-tally-clear\">₹5,200</p></div></section>",
+      "css": ".ds-tally-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-radius: var(--radius, 0.375rem); border: 1px solid hsl(var(--border, 42 14% 78%)); background-color: hsl(var(--surface, 44 36% 98%)); overflow: hidden; } .ds-tally-cell { padding: 14px 16px; border-left: 1px solid hsl(var(--border, 42 14% 78%)); } .ds-tally-cell:first-child { border-left: 0; } .ds-tally-label { margin: 0; font-family: 'Public Sans', system-ui, sans-serif; font-size: 0.6875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: hsl(var(--muted-foreground, 45 5% 36%)); } .ds-tally-value { margin: 6px 0 0; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 1.125rem; font-weight: 700; font-variant-numeric: tabular-nums; color: hsl(var(--foreground, 60 3% 8%)); } .ds-tally-clear { color: hsl(var(--clearance, 142 71% 29%)); }"
+    },
+    {
+      "name": "Pacing Dispatch Strip",
+      "kind": "custom",
+      "refersTo": "card-surface",
+      "description": "Compact hairline-bordered monthly pacing strip with semantic status badges and elapsed-day tally.",
+      "html": "<section class=\"ds-pacing-strip\" aria-label=\"Monthly pacing dispatch\"><div class=\"ds-pacing-notes\"><span class=\"ds-pacing-pill ds-pacing-warn\">Food is at 72% with 2 days left</span></div><div class=\"ds-pacing-meta\">Day 29/31 · 94% month elapsed</div></section>",
+      "css": ".ds-pacing-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-radius: var(--radius, 0.375rem); border: 1px solid hsl(var(--border, 42 14% 78%)); background-color: hsl(var(--surface, 44 36% 98%)); } .ds-pacing-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: calc(var(--radius, 0.375rem) - 4px); font-family: 'Public Sans', system-ui, sans-serif; font-size: 0.75rem; font-variant-numeric: tabular-nums; color: hsl(var(--foreground, 60 3% 8%)); } .ds-pacing-warn { border: 1px solid hsl(var(--primary, 224 76% 48%) / 0.35); background-color: hsl(var(--primary, 224 76% 48%) / 0.06); } .ds-pacing-meta { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.75rem; font-variant-numeric: tabular-nums; color: hsl(var(--muted-foreground, 45 5% 36%)); }"
+    },
+    {
+      "name": "Staging Status Stamp",
+      "kind": "chip",
+      "refersTo": "status-stamp-clear",
+      "description": "Bulk-import staging row stamps distinguishing duplicates, rule matches, AI matches, and unassigned rows.",
+      "html": "<div class=\"ds-stage-stamps\"><span class=\"ds-stage-rule\">Rule Match</span><span class=\"ds-stage-ai\">AI Match</span><span class=\"ds-stage-dup\">Duplicate</span></div>",
+      "css": ".ds-stage-stamps { display: flex; flex-wrap: wrap; gap: 8px; } .ds-stage-rule, .ds-stage-ai, .ds-stage-dup { display: inline-block; padding: 2px 6px; border-radius: calc(var(--radius, 0.375rem) - 4px); font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; } .ds-stage-rule { border: 1px solid hsl(var(--clearance, 142 71% 29%) / 0.4); background-color: hsl(var(--clearance, 142 71% 29%) / 0.1); color: hsl(var(--clearance, 142 71% 29%)); } .ds-stage-ai { border: 1px solid hsl(var(--primary, 224 76% 48%) / 0.4); background-color: hsl(var(--primary, 224 76% 48%) / 0.1); color: hsl(var(--primary, 224 76% 48%)); } .ds-stage-dup { border: 1px solid hsl(var(--stamp, 13 76% 50%) / 0.4); background-color: hsl(var(--stamp, 13 76% 50%) / 0.1); color: hsl(var(--stamp, 13 76% 50%)); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Risograph Parcel & Postal Ledger",
+    "overview": "BudgetBeam treats personal finance as a registered envelope-and-tally ledger printed in two bold inks on uncoated paper stock. On public persuasion and authentication surfaces (`/`, `/sign-in`, `/sign-up`), strong 2px press-ink structural frames, Postal Cobalt dispatch bands, and an interactive live Parcel Ledger workbench demonstrate envelope math directly in the first viewport.\n\nInside the authenticated workspace (`/dashboard`, `/dashboard/budgets`, `/dashboard/expenses`, `/dashboard/expenses/import`, `/dashboard/expenses/[id]`), the system dials down poster weight into crisp 1px hairline rules, divided KPI strips, side-by-side allocation-vs-spend bars, and high-scanability ledger tables. Light mode (`Uncoated Bone`) and Dark mode (`Carbon Press`) are first-class equivalents, preserving contrast and semantic ink separation across every surface.",
+    "keyCharacteristics": [
+      "Tactile two-ink risograph contrast pairing Postal Cobalt with Vermilion Stamp and Clearance Green status inks.",
+      "Persuade-to-Operate weight shift: 2px ink frames on landing and auth shells, 1px hairline borders inside daily workspace screens.",
+      "Strict tabular numerical discipline in `JetBrains Mono` for all currency amounts, utilization percentages, and envelope codes.",
+      "Responsive container-query ledger tables that transform cleanly into stacked cards below 560px container width."
+    ],
+    "rules": [
+      {
+        "name": "The Two-Ink + Stamp Hierarchy Rule",
+        "body": "Postal Cobalt (`#1D4FD7` / `#5593F7`) leads interactive actions and allocated capacity; Vermilion Stamp (`#E0491F` / `#FA6E47`) and Clearance Green (`#157E3C` / `#36D399`) never compete for primary navigation and appear only to signal spend, overspend, or positive clearance.",
+        "section": "colors"
+      },
+      {
+        "name": "The Dual-Theme Fidelity Rule",
+        "body": "Every semantic token must bind to the `:root` / `.dark` CSS variables (`background`, `surface`, `foreground`, `primary`, `stamp`, `clearance`, `border`) so `Uncoated Bone` daylight and `Carbon Press` night modes remain equally legible without hardcoded light-only backgrounds.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Tally Rule",
+        "body": "Every currency figure, percentage, and date code must use `JetBrains Mono` with `font-variant-numeric: tabular-nums` so columns of figures stay vertically aligned as values recalculate live.",
+        "section": "typography"
+      },
+      {
+        "name": "The Balanced Display Rule",
+        "body": "Headings (`h1`–`h4`) inherit `text-wrap: balance`, while paragraphs and list items inherit `text-wrap: pretty`, preventing ragged single-word orphans across responsive breakpoints.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hairline-First Rule",
+        "body": "Inside `/dashboard/*`, depth comes from surface contrast and `1px` `Hairline Rule` (`#CFCABF` / `#33363D`) borders or internal `divide-x` / `divide-y` rules—never stacked drop shadows on cards or table rows.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Persuade vs. Operate Weight Rule",
+        "body": "Bold `2px` `Press Ink` (`#151514`) borders frame focal Persuade containers (hero workbench, sample matrix, dispatch strip, Clerk auth card), while daily Operate containers drop to `1px` borders to minimize visual fatigue.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do format every currency value, utilization percentage, date stamp, and envelope serial code in `JetBrains Mono` with `tabular-nums`.",
+      "Do keep `₹` INR as the default display currency while routing all formatted totals through `useCurrency()` so `₹`, `$`, `€`, and `£` switch cleanly.",
+      "Do preserve `2px` `Press Ink` (`#151514`) borders on landing/auth focal frames and `1px` `Hairline Rule` borders inside `/dashboard/*` workspace views.",
+      "Do wrap all data tables in `.ledger-table-wrapper` with `data-label` cell attributes so narrow containers stack rows cleanly without horizontal overflow.",
+      "Do reserve `Vermilion Stamp` (`#E0491F` / `#FA6E47`) for overspend warnings, `Spent` series, input carets, and high-contrast Cobalt-strip CTAs."
+    ],
+    "donts": [
+      "Don't add decorative eyebrows, kickers, or uppercase category tags above section headings (`h1`/`h2`).",
+      "Don't apply drop shadows to dashboard KPI strips, `BudgetItem` cards, or `ExpenseListTable` containers—keep Operate surfaces flat.",
+      "Don't invent placeholder social proof, user counts, testimonials, or bank-sync claims anywhere in UI copy.",
+      "Don't hardcode light-only hex backgrounds on surfaces or charts; bind to CSS theme variables or explicit `resolvedTheme` light/dark pairs.",
+      "Don't increase card or button corner radii into pill-heavy shapes; keep `--radius` anchored at `6px` (`2px` for inner tracks and stamps)."
+    ]
+  }
+}

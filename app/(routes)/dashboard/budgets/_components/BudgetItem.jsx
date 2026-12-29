@@ -1,60 +1,87 @@
-import Link from "next/link";
+"use client";
+
 import React from "react";
+import Link from "next/link";
+import { useCurrency } from "@/components/currency-provider";
+import { cn } from "@/lib/utils";
 
 function BudgetItem({ budget }) {
-  const calculateProgressPerc = () => {
-    // (spend/total)*100
-    const perc = (budget.totalSpend / budget.amount) * 100;
-    return perc > 100 ? 100 : perc.toFixed(2);
-  };
+  const { formatAmount } = useCurrency();
+
+  const allocated = Number(budget?.amount || 0);
+  const spent = Number(budget?.totalSpend || 0);
+  const remaining = allocated - spent;
+  const isOver = remaining < 0;
+  const rawPct = allocated > 0 ? (spent / allocated) * 100 : 0;
+  const clampedPct = Math.min(100, Math.max(0, rawPct));
+  const itemCount = Number(budget?.totalItem || 0);
+
   return (
-    <Link href={"/dashboard/expenses/" + budget?.id}>
-      <div
-        className="p-5 border rounded-lg 
-    hover:shadow-md cursor-pointer h-[170px]"
-      >
-        <div className="flex gap-2 items-center justify-between">
-          <div className="flex gap-2 items-center">
-            <h2
-              className="text-2xl p-3 px-4
-              bg-slate-100 rounded-full 
-              "
+    <Link
+      href={`/dashboard/expenses/${budget?.id}`}
+      className="block rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <article className="rounded-md border border-border bg-surface p-5 transition-colors hover:border-primary/60 hover:bg-card">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <span
+              aria-hidden="true"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-sm border border-border bg-secondary text-xl"
             >
-              {budget?.icon}
-            </h2>
-            <div>
-              <h2 className="font-bold">{budget.name}</h2>
-              <h2 className="text-sm text-secondary-foreground dark:text-secondary-foreground">
-                {budget.totalItem} Item
-              </h2>
+              {budget?.icon || "📦"}
+            </span>
+            <div className="min-w-0">
+              <h3 className="truncate font-display text-base font-bold text-foreground">
+                {budget?.name}
+              </h3>
+              <p className="text-xs text-muted-foreground">
+                {itemCount} {itemCount === 1 ? "expense" : "expenses"}
+              </p>
             </div>
           </div>
-          <h2 className="font-bold text-primary text-lg"> ₹{budget.amount}</h2>
+
+          <div className="text-right shrink-0">
+            <p className="font-mono text-base font-bold tabular-nums text-primary">
+              {formatAmount(allocated)}
+            </p>
+            <p className="font-mono text-[11px] tabular-nums text-muted-foreground">
+              {Math.round(rawPct)}% used
+            </p>
+          </div>
         </div>
 
-        <div className="mt-5">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-xs text-secondary-foreground dark:text-secondary-foreground">
-              ₹{budget.totalSpend ? budget.totalSpend : 0} Spend
-            </h2>
-            <h2 className="text-xs text-secondary-foreground dark:text-secondary-foreground">
-              ₹{budget.amount - budget.totalSpend} Remaining
-            </h2>
+        <div className="mt-5 space-y-2">
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <span className="font-mono tabular-nums text-muted-foreground">
+              {formatAmount(spent)} spent
+            </span>
+            <span
+              className={cn(
+                "font-mono font-semibold tabular-nums",
+                isOver ? "text-stamp" : "text-clearance"
+              )}
+            >
+              {isOver
+                ? `Over by ${formatAmount(Math.abs(remaining))}`
+                : `${formatAmount(remaining)} left`}
+            </span>
           </div>
-          <div
-            className="w-full
-              bg-secondary dark:bg-secondary h-2 rounded-full"
-          >
+
+          <div className="h-2.5 w-full overflow-hidden rounded-sm border border-foreground/15 bg-secondary">
             <div
-              className="
-              bg-primary dark:bg-primary h-2 rounded-full"
-              style={{
-                width: `${calculateProgressPerc()}%`,
-              }}
-            ></div>
+              className={cn(
+                "h-full transition-all duration-300",
+                isOver
+                  ? "bg-stamp"
+                  : rawPct >= 85
+                  ? "bg-stamp/85"
+                  : "bg-primary"
+              )}
+              style={{ width: `${clampedPct}%` }}
+            />
           </div>
         </div>
-      </div>
+      </article>
     </Link>
   );
 }

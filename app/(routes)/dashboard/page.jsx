@@ -1,89 +1,146 @@
 "use client";
-import React, { useEffect, useState } from "react";
-import { UserButton, useUser } from "@clerk/nextjs";
-import CardInfo from "./_components/CardInfo";
-import { db } from "@/Utils/dbConfig";
-import { desc, eq, getTableColumns, sql } from "drizzle-orm";
-import { Budgets, Expenses } from "@/Utils/schema";
-import BarChartDashboard from "./_components/BarChartDashboard";
-import BudgetItem from "./budgets/_components/BudgetItem";
-import ExpenseListTable from "./expenses/_components/ExpenseListTable";
-import Head from "next/head";
-function Dashboard() {
-  const { user } = useUser();
 
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { useUser } from "@clerk/nextjs";
+import { ArrowRight, Plus, Upload } from "lucide-react";
+import CardInfo from "./_components/CardInfo";
+import PacingStrip from "./_components/PacingStrip";
+import BarChartDashboard from "./_components/BarChartDashboard";
+import QuickLogBar from "./_components/QuickLogBar";
+import BudgetItem from "./budgets/_components/BudgetItem";
+import CreateBudget from "./budgets/_components/CreateBudget";
+import ExpenseListTable from "./expenses/_components/ExpenseListTable";
+import { Button } from "@/components/ui/button";
+
+function Dashboard() {
+  const { user, isLoaded } = useUser();
   const [budgetList, setBudgetList] = useState([]);
   const [expensesList, setExpensesList] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+
   useEffect(() => {
-    user && getBudgetList();
-  }, [user]);
-  /**
-   * used to get budget List
-   */
+    if (isLoaded && user?.primaryEmailAddress?.emailAddress) {
+      getBudgetList();
+    } else if (isLoaded && !user) {
+      setIsLoading(false);
+    }
+  }, [isLoaded, user]);
+
   const getBudgetList = async () => {
-    const result = await db
-      .select({
-        ...getTableColumns(Budgets),
+    setIsLoading(true);
+    try {
+      const [budgetsRes, expensesRes] = await Promise.all([
+        fetch("/api/budgets"),
+        fetch("/api/expenses"),
+      ]);
 
-        totalSpend: sql`sum(${Expenses.amount})`.mapWith(Number),
-        totalItem: sql`count(${Expenses.id})`.mapWith(Number),
-      })
-      .from(Budgets)
-      .leftJoin(Expenses, eq(Budgets.id, Expenses.budgetId))
-      .where(eq(Budgets.createdBy, user?.primaryEmailAddress?.emailAddress))
-      .groupBy(Budgets.id)
-      .orderBy(desc(Budgets.id));
-    setBudgetList(result);
-    getAllExpenses();
-  };
+      const budgetsData = budgetsRes.ok ? await budgetsRes.json() : null;
+      const expensesData = expensesRes.ok ? await expensesRes.json() : null;
 
-  /**
-   * Used to get All expenses belong to users
-   */
-  const getAllExpenses = async () => {
-    const result = await db
-      .select({
-        id: Expenses.id,
-        name: Expenses.name,
-        amount: Expenses.amount,
-        createdAt: Expenses.createdAt,
-      })
-      .from(Budgets)
-      .rightJoin(Expenses, eq(Budgets.id, Expenses.budgetId))
-      .where(eq(Budgets.createdBy, user?.primaryEmailAddress.emailAddress))
-      .orderBy(desc(Expenses.id));
-    setExpensesList(result);
+      setBudgetList(budgetsData?.budgets || []);
+      setExpensesList(expensesData?.expenses || []);
+    } catch {
+      setBudgetList([]);
+      setExpensesList([]);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
-    <div className="p-8">
-      <h2 className="font-bold text-4xl">Hi, {user?.fullName} ✌️</h2>
-      <p className="text-gray-500">
-        Here's what happenning with your money, Lets Manage your expense
-      </p>
+    <div className="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8 space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
+        <div>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+            {user?.firstName ? `Welcome back, ${user.firstName}` : "Workspace Overview"}
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Review your active budget envelopes, recent spending, and remaining runway.
+          </p>
+        </div>
 
-      <CardInfo budgetList={budgetList} />
-      <div className="grid grid-cols-1 lg:grid-cols-3 mt-6 gap-5">
-        <div className="lg:col-span-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href="/dashboard/expenses/import">
+            <Button variant="outline" className="gap-1.5 font-semibold border-foreground/25 bg-surface">
+              <Upload className="h-4 w-4" />
+              Bulk import
+            </Button>
+          </Link>
+          <Link href="/dashboard/budgets">
+            <Button className="gap-1.5 font-semibold">
+              <Plus className="h-4 w-4" />
+              Manage budgets
+            </Button>
+          </Link>
+        </div>
+      </div>
+
+      <QuickLogBar budgetList={budgetList} refreshData={() => getBudgetList()} />
+
+      <CardInfo budgetList={budgetList} isLoading={isLoading} />
+
+      <PacingStrip budgetList={budgetList} isLoading={isLoading} />
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:col-span-8 space-y-6">
           <BarChartDashboard budgetList={budgetList} />
 
           <ExpenseListTable
             expensesList={expensesList}
             refreshData={() => getBudgetList()}
+            title="Latest Expenses"
+            isLoading={isLoading}
           />
         </div>
-        <div className="grid gap-5">
-          <h2 className="font-bold text-lg">Latest Budgets</h2>
-          {budgetList?.length > 0
-            ? budgetList.map((budget, index) => (
-                <BudgetItem budget={budget} key={index} />
-              ))
-            : [1, 2, 3, 4].map((item, index) => (
+
+        <div className="lg:col-span-4 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-lg font-bold text-foreground">
+              Latest Budgets
+            </h2>
+            <Link
+              href="/dashboard/budgets"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+            >
+              View all
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+
+          {isLoading ? (
+            <div className="space-y-4">
+              {[1, 2, 3].map((item) => (
                 <div
-                  className="h-[180xp] w-full
-                 bg-slate-200 rounded-lg animate-pulse"
-                ></div>
+                  key={item}
+                  className="h-[156px] w-full rounded-md border border-border bg-muted/60 animate-pulse"
+                />
               ))}
+            </div>
+          ) : budgetList.length > 0 ? (
+            <div className="space-y-4">
+              {budgetList.map((budget) => (
+                <BudgetItem budget={budget} key={budget.id} />
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-md border border-dashed border-border bg-surface p-6 text-center space-y-3">
+              <p className="text-sm font-medium text-foreground">
+                No budget envelopes yet
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Create a category budget to start tracking expenses.
+              </p>
+              <CreateBudget
+                refreshData={() => getBudgetList()}
+                trigger={
+                  <Button size="sm" variant="outline">
+                    Create first budget
+                  </Button>
+                }
+              />
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -1,14 +1,15 @@
 "use client";
-import { db } from "@/Utils/dbConfig";
-import { Budgets, Expenses } from "@/Utils/schema";
-import { useUser } from "@clerk/nextjs";
-import { desc, eq, getTableColumns, sql } from "drizzle-orm";
+
 import React, { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useUser } from "@clerk/nextjs";
+import { ArrowLeft, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import BudgetItem from "../../budgets/_components/BudgetItem";
 import AddExpense from "../_components/AddExpense";
 import ExpenseListTable from "../_components/ExpenseListTable";
+import EditBudget from "../_components/EditBudget";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Pen, PenBox, Trash } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -20,135 +21,155 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { toast } from "sonner";
-import { useRouter } from "next/navigation";
-import EditBudget from "../_components/EditBudget";
 
-function ExpensesScreen({ params }) {
-  const { user } = useUser();
-  const [budgetInfo, setbudgetInfo] = useState();
+function BudgetExpensesScreen({ params }) {
+  const { user, isLoaded } = useUser();
+  const [budgetInfo, setBudgetInfo] = useState(null);
   const [expensesList, setExpensesList] = useState([]);
-  const route = useRouter();
+  const [isLoading, setIsLoading] = useState(true);
+  const router = useRouter();
+
   useEffect(() => {
-    user && getBudgetInfo();
-  }, [user]);
-
-  /**
-   * Get Budget Information
-   */
-  const getBudgetInfo = async () => {
-    const result = await db
-      .select({
-        ...getTableColumns(Budgets),
-        totalSpend: sql`sum(${Expenses.amount})`.mapWith(Number),
-        totalItem: sql`count(${Expenses.id})`.mapWith(Number),
-      })
-      .from(Budgets)
-      .leftJoin(Expenses, eq(Budgets.id, Expenses.budgetId))
-      .where(eq(Budgets.createdBy, user?.primaryEmailAddress?.emailAddress))
-      .where(eq(Budgets.id, params.id))
-      .groupBy(Budgets.id);
-
-    setbudgetInfo(result[0]);
-    getExpensesList();
-  };
-
-  /**
-   * Get Latest Expenses
-   */
-  const getExpensesList = async () => {
-    const result = await db
-      .select()
-      .from(Expenses)
-      .where(eq(Expenses.budgetId, params.id))
-      .orderBy(desc(Expenses.id));
-    setExpensesList(result);
-    console.log(result);
-  };
-
-  /**
-   * Used to Delete budget
-   */
-  const deleteBudget = async () => {
-    const deleteExpenseResult = await db
-      .delete(Expenses)
-      .where(eq(Expenses.budgetId, params.id))
-      .returning();
-
-    if (deleteExpenseResult) {
-      const result = await db
-        .delete(Budgets)
-        .where(eq(Budgets.id, params.id))
-        .returning();
+    if (isLoaded && user?.primaryEmailAddress?.emailAddress) {
+      getBudgetInfo();
+    } else if (isLoaded && !user) {
+      setIsLoading(false);
     }
-    toast("Budget Deleted !");
-    route.replace("/dashboard/budgets");
+  }, [isLoaded, user, params.id]);
+
+  const getBudgetInfo = async () => {
+    setIsLoading(true);
+    try {
+      const res = await fetch(`/api/budgets/${encodeURIComponent(params.id)}`);
+      if (!res.ok) {
+        setBudgetInfo(null);
+        setExpensesList([]);
+        return;
+      }
+      const data = await res.json();
+      setBudgetInfo(data?.budget || null);
+      setExpensesList(data?.expenses || []);
+    } catch {
+      setBudgetInfo(null);
+      setExpensesList([]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const deleteBudget = async () => {
+    try {
+      const res = await fetch(`/api/budgets/${encodeURIComponent(params.id)}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        toast.error(data?.error || "Could not delete budget.");
+        return;
+      }
+
+      toast.success("Budget envelope deleted.");
+      router.replace("/dashboard/budgets");
+    } catch {
+      toast.error("Could not delete budget.");
+    }
   };
 
   return (
-    <div className="p-10">
-      <h2 className="text-2xl font-bold gap-2 flex justify-between items-center">
-        <span className="flex gap-2 items-center">
-          <ArrowLeft onClick={() => route.back()} className="cursor-pointer" />
-          My Expenses
-        </span>
-        <div className="flex gap-2 items-center">
-          <EditBudget
-            budgetInfo={budgetInfo}
+    <div className="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8 space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-5">
+        <div className="flex items-center gap-3">
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            onClick={() => router.back()}
+            aria-label="Go back"
+            className="border-foreground/25 bg-surface"
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </Button>
+          <div>
+            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+              {budgetInfo?.name || "Budget Ledger"}
+            </h1>
+            <p className="text-xs sm:text-sm text-muted-foreground">
+              Inspect spend, log new expenses, or adjust this envelope.
+            </p>
+          </div>
+        </div>
+
+        {budgetInfo && (
+          <div className="flex items-center gap-2.5">
+            <EditBudget
+              budgetInfo={budgetInfo}
+              refreshData={() => getBudgetInfo()}
+            />
+
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="destructive" className="gap-2 font-semibold">
+                  <Trash2 className="h-4 w-4" />
+                  Delete
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent className="bg-surface border-border">
+                <AlertDialogHeader>
+                  <AlertDialogTitle className="font-display font-bold">
+                    Delete &ldquo;{budgetInfo.name}&rdquo;?
+                  </AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This action cannot be undone. It will permanently delete this
+                    budget envelope and all expenses logged inside it.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={deleteBudget}
+                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  >
+                    Delete Budget
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </div>
+        )}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:col-span-5 space-y-5">
+          {isLoading ? (
+            <div className="h-[164px] w-full rounded-md border border-border bg-muted/60 animate-pulse" />
+          ) : budgetInfo ? (
+            <BudgetItem budget={budgetInfo} />
+          ) : (
+            <div className="rounded-md border border-border bg-surface p-6 text-sm text-muted-foreground">
+              Budget envelope not found or you do not have access to view it.
+            </div>
+          )}
+
+          {budgetInfo && (
+            <AddExpense
+              budgetId={budgetInfo.id}
+              refreshData={() => getBudgetInfo()}
+            />
+          )}
+        </div>
+
+        <div className="lg:col-span-7">
+          <ExpenseListTable
+            title="Envelope Expenses"
+            showFilter
+            isLoading={isLoading}
+            expensesList={expensesList}
             refreshData={() => getBudgetInfo()}
           />
-
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button className="flex gap-2" variant="destructive">
-                <Trash /> Delete
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  This action cannot be undone. This will permanently delete
-                  your current budget along with expenses and remove your data
-                  from our servers.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction onClick={() => deleteBudget()}>
-                  Continue
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
         </div>
-      </h2>
-      <div
-        className="grid grid-cols-1 
-        md:grid-cols-2 mt-6 gap-5"
-      >
-        {budgetInfo ? (
-          <BudgetItem budget={budgetInfo} />
-        ) : (
-          <div
-            className="h-[150px] w-full bg-slate-200 
-            rounded-lg animate-pulse"
-          ></div>
-        )}
-        <AddExpense
-          budgetId={params.id}
-          user={user}
-          refreshData={() => getBudgetInfo()}
-        />
-      </div>
-      <div className="mt-4">
-        <ExpenseListTable
-          expensesList={expensesList}
-          refreshData={() => getBudgetInfo()}
-        />
       </div>
     </div>
   );
 }
 
-export default ExpensesScreen;
+export default BudgetExpensesScreen;
