@@ -195,12 +195,20 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 0.75rem;
     padding: 0.35rem 0;
     border: 0;
   }
 
+  .ledger-table tbody td > input:not([type="checkbox"]),
+  .ledger-table tbody td > select {
+    max-inline-size: 65%;
+    min-inline-size: 0;
+  }
+
   .ledger-table tbody td[data-label]::before {
     content: attr(data-label);
+    flex-shrink: 0;
     font-size: 0.75rem;
     font-weight: 600;
     text-transform: uppercase;

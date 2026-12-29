@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import moment from "moment";
 import { z } from "zod";
 import { requireAuthenticatedEmail } from "@/Utils/authServer";
@@ -26,6 +26,34 @@ function normalizePattern(value) {
     .trim()
     .toLowerCase()
     .replace(/\s+/g, " ");
+}
+
+export async function GET() {
+  const { email, response } = await requireAuthenticatedEmail();
+  if (response) return response;
+
+  try {
+    const expenses = await serverDb
+      .select({
+        id: Expenses.id,
+        name: Expenses.name,
+        amount: Expenses.amount,
+        createdAt: Expenses.createdAt,
+        budgetName: Budgets.name,
+        budgetId: Budgets.id,
+      })
+      .from(Budgets)
+      .rightJoin(Expenses, eq(Budgets.id, Expenses.budgetId))
+      .where(eq(Budgets.createdBy, email))
+      .orderBy(desc(Expenses.id));
+
+    return NextResponse.json({ expenses });
+  } catch {
+    return NextResponse.json(
+      { error: "Could not load expenses." },
+      { status: 500 }
+    );
+  }
 }
 
 export async function POST(req) {

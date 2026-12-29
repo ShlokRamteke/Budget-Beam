@@ -12,16 +12,15 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useUser } from "@clerk/nextjs";
+import dynamic from "next/dynamic";
 import { useTheme } from "next-themes";
-import { db } from "@/Utils/dbConfig";
-import { Budgets } from "@/Utils/schema";
-import EmojiPicker from "emoji-picker-react";
 import { toast } from "sonner";
+
+const EmojiPicker = dynamic(() => import("emoji-picker-react"), { ssr: false });
 import { Plus } from "lucide-react";
 import { useCurrency } from "@/components/currency-provider";
 
-function CreateBudget({ refreshData }) {
+function CreateBudget({ refreshData, onCreated, trigger }) {
   const [open, setOpen] = useState(false);
   const [emojiIcon, setEmojiIcon] = useState("📦");
   const [openEmojiPicker, setOpenEmojiPicker] = useState(false);
@@ -29,35 +28,40 @@ function CreateBudget({ refreshData }) {
   const [amount, setAmount] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  const { user } = useUser();
   const { resolvedTheme } = useTheme();
   const { currency } = useCurrency();
 
   const onCreateBudget = async (e) => {
     e.preventDefault();
+    e.stopPropagation();
     if (!name.trim() || !amount || Number(amount) <= 0) return;
 
     setSubmitting(true);
     try {
-      const result = await db
-        .insert(Budgets)
-        .values({
+      const res = await fetch("/api/budgets", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
           name: name.trim(),
-          amount: String(amount),
-          createdBy: user?.primaryEmailAddress?.emailAddress,
+          amount: Number(amount),
           icon: emojiIcon,
-        })
-        .returning({ insertedId: Budgets.id });
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
 
-      if (result) {
-        setName("");
-        setAmount("");
-        setEmojiIcon("📦");
-        setOpenEmojiPicker(false);
-        setOpen(false);
-        refreshData();
-        toast.success("New budget envelope created.");
+      if (!res.ok || !data?.budget) {
+        toast.error(data?.error || "Could not create budget. Please try again.");
+        return;
       }
+
+      setName("");
+      setAmount("");
+      setEmojiIcon("📦");
+      setOpenEmojiPicker(false);
+      setOpen(false);
+      onCreated?.(data.budget);
+      refreshData?.();
+      toast.success(`Created "${data.budget.name}" envelope.`);
     } catch {
       toast.error("Could not create budget. Please try again.");
     } finally {
@@ -74,20 +78,22 @@ function CreateBudget({ refreshData }) {
       }}
     >
       <DialogTrigger asChild>
-        <button
-          type="button"
-          className="flex min-h-[156px] w-full flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed border-foreground/30 bg-surface p-6 text-center transition-colors hover:border-primary hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <span className="flex h-10 w-10 items-center justify-center rounded-sm border border-primary/30 bg-accent text-primary">
-            <Plus className="h-5 w-5" />
-          </span>
-          <span className="font-display text-base font-bold text-foreground">
-            Create New Budget
-          </span>
-          <span className="text-xs text-muted-foreground">
-            Set an icon, category name &amp; spending cap
-          </span>
-        </button>
+        {trigger || (
+          <button
+            type="button"
+            className="flex min-h-[156px] w-full flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed border-foreground/30 bg-surface p-6 text-center transition-colors hover:border-primary hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <span className="flex h-10 w-10 items-center justify-center rounded-sm border border-primary/30 bg-accent text-primary">
+              <Plus className="h-5 w-5" />
+            </span>
+            <span className="font-display text-base font-bold text-foreground">
+              Create New Budget
+            </span>
+            <span className="text-xs text-muted-foreground">
+              Set an icon, category name &amp; spending cap
+            </span>
+          </button>
+        )}
       </DialogTrigger>
 
       <DialogContent className="sm:max-w-md bg-surface border-border">

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-08T13:55:00Z",
+  "generatedAt": "2026-12-29T11:17:00Z",
   "title": "Design System: BudgetBeam",
   "extensions": {
     "colorMeta": {
@@ -493,11 +493,27 @@
       "description": "Divided multi-cell summary strip displaying Allocated, Spent, and Remaining runway in tabular monospace.",
       "html": "<section class=\"ds-tally-strip\" aria-label=\"Budget summary totals\"><div class=\"ds-tally-cell\"><p class=\"ds-tally-label\">Allocated</p><p class=\"ds-tally-value\">₹12,000</p></div><div class=\"ds-tally-cell\"><p class=\"ds-tally-label\">Spent</p><p class=\"ds-tally-value\">₹6,800</p></div><div class=\"ds-tally-cell\"><p class=\"ds-tally-label\">Remaining</p><p class=\"ds-tally-value ds-tally-clear\">₹5,200</p></div></section>",
       "css": ".ds-tally-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-radius: var(--radius, 0.375rem); border: 1px solid hsl(var(--border, 42 14% 78%)); background-color: hsl(var(--surface, 44 36% 98%)); overflow: hidden; } .ds-tally-cell { padding: 14px 16px; border-left: 1px solid hsl(var(--border, 42 14% 78%)); } .ds-tally-cell:first-child { border-left: 0; } .ds-tally-label { margin: 0; font-family: 'Public Sans', system-ui, sans-serif; font-size: 0.6875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: hsl(var(--muted-foreground, 45 5% 36%)); } .ds-tally-value { margin: 6px 0 0; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 1.125rem; font-weight: 700; font-variant-numeric: tabular-nums; color: hsl(var(--foreground, 60 3% 8%)); } .ds-tally-clear { color: hsl(var(--clearance, 142 71% 29%)); }"
+    },
+    {
+      "name": "Pacing Dispatch Strip",
+      "kind": "custom",
+      "refersTo": "card-surface",
+      "description": "Compact hairline-bordered monthly pacing strip with semantic status badges and elapsed-day tally.",
+      "html": "<section class=\"ds-pacing-strip\" aria-label=\"Monthly pacing dispatch\"><div class=\"ds-pacing-notes\"><span class=\"ds-pacing-pill ds-pacing-warn\">Food is at 72% with 2 days left</span></div><div class=\"ds-pacing-meta\">Day 29/31 · 94% month elapsed</div></section>",
+      "css": ".ds-pacing-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-radius: var(--radius, 0.375rem); border: 1px solid hsl(var(--border, 42 14% 78%)); background-color: hsl(var(--surface, 44 36% 98%)); } .ds-pacing-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: calc(var(--radius, 0.375rem) - 4px); font-family: 'Public Sans', system-ui, sans-serif; font-size: 0.75rem; font-variant-numeric: tabular-nums; color: hsl(var(--foreground, 60 3% 8%)); } .ds-pacing-warn { border: 1px solid hsl(var(--primary, 224 76% 48%) / 0.35); background-color: hsl(var(--primary, 224 76% 48%) / 0.06); } .ds-pacing-meta { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.75rem; font-variant-numeric: tabular-nums; color: hsl(var(--muted-foreground, 45 5% 36%)); }"
+    },
+    {
+      "name": "Staging Status Stamp",
+      "kind": "chip",
+      "refersTo": "status-stamp-clear",
+      "description": "Bulk-import staging row stamps distinguishing duplicates, rule matches, AI matches, and unassigned rows.",
+      "html": "<div class=\"ds-stage-stamps\"><span class=\"ds-stage-rule\">Rule Match</span><span class=\"ds-stage-ai\">AI Match</span><span class=\"ds-stage-dup\">Duplicate</span></div>",
+      "css": ".ds-stage-stamps { display: flex; flex-wrap: wrap; gap: 8px; } .ds-stage-rule, .ds-stage-ai, .ds-stage-dup { display: inline-block; padding: 2px 6px; border-radius: calc(var(--radius, 0.375rem) - 4px); font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; } .ds-stage-rule { border: 1px solid hsl(var(--clearance, 142 71% 29%) / 0.4); background-color: hsl(var(--clearance, 142 71% 29%) / 0.1); color: hsl(var(--clearance, 142 71% 29%)); } .ds-stage-ai { border: 1px solid hsl(var(--primary, 224 76% 48%) / 0.4); background-color: hsl(var(--primary, 224 76% 48%) / 0.1); color: hsl(var(--primary, 224 76% 48%)); } .ds-stage-dup { border: 1px solid hsl(var(--stamp, 13 76% 50%) / 0.4); background-color: hsl(var(--stamp, 13 76% 50%) / 0.1); color: hsl(var(--stamp, 13 76% 50%)); }"
     }
   ],
   "narrative": {
     "northStar": "The Risograph Parcel & Postal Ledger",
-    "overview": "BudgetBeam treats personal finance as a registered envelope-and-tally ledger printed in two bold inks on uncoated paper stock. On public persuasion and authentication surfaces (`/`, `/sign-in`, `/sign-up`), strong 2px press-ink structural frames, Postal Cobalt dispatch bands, and an interactive live Parcel Ledger workbench demonstrate envelope math directly in the first viewport.\n\nInside the authenticated workspace (`/dashboard`, `/dashboard/budgets`, `/dashboard/expenses`, `/dashboard/expenses/[id]`), the system dials down poster weight into crisp 1px hairline rules, divided KPI strips, side-by-side allocation-vs-spend bars, and high-scanability ledger tables. Light mode (`Uncoated Bone`) and Dark mode (`Carbon Press`) are first-class equivalents, preserving contrast and semantic ink separation across every surface.",
+    "overview": "BudgetBeam treats personal finance as a registered envelope-and-tally ledger printed in two bold inks on uncoated paper stock. On public persuasion and authentication surfaces (`/`, `/sign-in`, `/sign-up`), strong 2px press-ink structural frames, Postal Cobalt dispatch bands, and an interactive live Parcel Ledger workbench demonstrate envelope math directly in the first viewport.\n\nInside the authenticated workspace (`/dashboard`, `/dashboard/budgets`, `/dashboard/expenses`, `/dashboard/expenses/import`, `/dashboard/expenses/[id]`), the system dials down poster weight into crisp 1px hairline rules, divided KPI strips, side-by-side allocation-vs-spend bars, and high-scanability ledger tables. Light mode (`Uncoated Bone`) and Dark mode (`Carbon Press`) are first-class equivalents, preserving contrast and semantic ink separation across every surface.",
     "keyCharacteristics": [
       "Tactile two-ink risograph contrast pairing Postal Cobalt with Vermilion Stamp and Clearance Green status inks.",
       "Persuade-to-Operate weight shift: 2px ink frames on landing and auth shells, 1px hairline borders inside daily workspace screens.",

@@ -4,8 +4,6 @@ import React, { useState } from "react";
 import { Loader2, Plus } from "lucide-react";
 import moment from "moment";
 import { toast } from "sonner";
-import { db } from "@/Utils/dbConfig";
-import { Expenses } from "@/Utils/schema";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useCurrency } from "@/components/currency-provider";
@@ -22,22 +20,26 @@ function AddExpense({ budgetId, refreshData }) {
 
     setLoading(true);
     try {
-      const result = await db
-        .insert(Expenses)
-        .values({
+      const res = await fetch("/api/expenses", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
           name: name.trim(),
-          amount: String(amount),
+          amount: Number(amount),
           budgetId: Number(budgetId),
           createdAt: moment().format("DD/MM/YYYY"),
-        })
-        .returning({ insertedId: Expenses.id });
-
-      if (result) {
-        setAmount("");
-        setName("");
-        refreshData?.();
-        toast.success("New expense logged.");
+        }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        toast.error(data?.error || "Could not log expense. Please try again.");
+        return;
       }
+
+      setAmount("");
+      setName("");
+      refreshData?.();
+      toast.success("New expense logged.");
     } catch {
       toast.error("Could not log expense. Please try again.");
     } finally {

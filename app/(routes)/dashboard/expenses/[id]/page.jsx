@@ -3,11 +3,8 @@
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
-import { and, desc, eq, getTableColumns, sql } from "drizzle-orm";
 import { ArrowLeft, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { db } from "@/Utils/dbConfig";
-import { Budgets, Expenses } from "@/Utils/schema";
 import BudgetItem from "../../budgets/_components/BudgetItem";
 import AddExpense from "../_components/AddExpense";
 import ExpenseListTable from "../_components/ExpenseListTable";
@@ -43,55 +40,33 @@ function BudgetExpensesScreen({ params }) {
   const getBudgetInfo = async () => {
     setIsLoading(true);
     try {
-      const email = user?.primaryEmailAddress?.emailAddress;
-      if (!email) return;
-
-      const result = await db
-        .select({
-          ...getTableColumns(Budgets),
-          totalSpend: sql`coalesce(sum(${Expenses.amount}), 0)`.mapWith(Number),
-          totalItem: sql`count(${Expenses.id})`.mapWith(Number),
-        })
-        .from(Budgets)
-        .leftJoin(Expenses, eq(Budgets.id, Expenses.budgetId))
-        .where(
-          and(eq(Budgets.createdBy, email), eq(Budgets.id, Number(params.id)))
-        )
-        .groupBy(Budgets.id);
-
-      setBudgetInfo(result?.[0] || null);
-      await getExpensesList();
+      const res = await fetch(`/api/budgets/${encodeURIComponent(params.id)}`);
+      if (!res.ok) {
+        setBudgetInfo(null);
+        setExpensesList([]);
+        return;
+      }
+      const data = await res.json();
+      setBudgetInfo(data?.budget || null);
+      setExpensesList(data?.expenses || []);
     } catch {
       setBudgetInfo(null);
+      setExpensesList([]);
     } finally {
       setIsLoading(false);
     }
   };
 
-  const getExpensesList = async () => {
-    try {
-      const result = await db
-        .select()
-        .from(Expenses)
-        .where(eq(Expenses.budgetId, Number(params.id)))
-        .orderBy(desc(Expenses.id));
-      setExpensesList(result || []);
-    } catch {
-      setExpensesList([]);
-    }
-  };
-
   const deleteBudget = async () => {
     try {
-      await db
-        .delete(Expenses)
-        .where(eq(Expenses.budgetId, Number(params.id)))
-        .returning();
-
-      await db
-        .delete(Budgets)
-        .where(eq(Budgets.id, Number(params.id)))
-        .returning();
+      const res = await fetch(`/api/budgets/${encodeURIComponent(params.id)}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        toast.error(data?.error || "Could not delete budget.");
+        return;
+      }
 
       toast.success("Budget envelope deleted.");
       router.replace("/dashboard/budgets");
@@ -175,11 +150,12 @@ function BudgetExpensesScreen({ params }) {
             </div>
           )}
 
-          <AddExpense
-            budgetId={params.id}
-            user={user}
-            refreshData={() => getBudgetInfo()}
-          />
+          {budgetInfo && (
+            <AddExpense
+              budgetId={budgetInfo.id}
+              refreshData={() => getBudgetInfo()}
+            />
+          )}
         </div>
 
         <div className="lg:col-span-7">

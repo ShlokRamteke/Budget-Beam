@@ -3,15 +3,13 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useUser } from "@clerk/nextjs";
-import { desc, eq, getTableColumns, sql } from "drizzle-orm";
 import { ArrowRight, Plus, Upload } from "lucide-react";
-import { db } from "@/Utils/dbConfig";
-import { Budgets, Expenses } from "@/Utils/schema";
 import CardInfo from "./_components/CardInfo";
 import PacingStrip from "./_components/PacingStrip";
 import BarChartDashboard from "./_components/BarChartDashboard";
 import QuickLogBar from "./_components/QuickLogBar";
 import BudgetItem from "./budgets/_components/BudgetItem";
+import CreateBudget from "./budgets/_components/CreateBudget";
 import ExpenseListTable from "./expenses/_components/ExpenseListTable";
 import { Button } from "@/components/ui/button";
 
@@ -32,52 +30,21 @@ function Dashboard() {
   const getBudgetList = async () => {
     setIsLoading(true);
     try {
-      const email = user?.primaryEmailAddress?.emailAddress;
-      if (!email) return;
+      const [budgetsRes, expensesRes] = await Promise.all([
+        fetch("/api/budgets"),
+        fetch("/api/expenses"),
+      ]);
 
-      const result = await db
-        .select({
-          ...getTableColumns(Budgets),
-          totalSpend: sql`coalesce(sum(${Expenses.amount}), 0)`.mapWith(Number),
-          totalItem: sql`count(${Expenses.id})`.mapWith(Number),
-        })
-        .from(Budgets)
-        .leftJoin(Expenses, eq(Budgets.id, Expenses.budgetId))
-        .where(eq(Budgets.createdBy, email))
-        .groupBy(Budgets.id)
-        .orderBy(desc(Budgets.id));
+      const budgetsData = budgetsRes.ok ? await budgetsRes.json() : null;
+      const expensesData = expensesRes.ok ? await expensesRes.json() : null;
 
-      setBudgetList(result || []);
-      await getAllExpenses(email);
+      setBudgetList(budgetsData?.budgets || []);
+      setExpensesList(expensesData?.expenses || []);
     } catch {
       setBudgetList([]);
+      setExpensesList([]);
     } finally {
       setIsLoading(false);
-    }
-  };
-
-  const getAllExpenses = async (emailArg) => {
-    try {
-      const email = emailArg || user?.primaryEmailAddress?.emailAddress;
-      if (!email) return;
-
-      const result = await db
-        .select({
-          id: Expenses.id,
-          name: Expenses.name,
-          amount: Expenses.amount,
-          createdAt: Expenses.createdAt,
-          budgetName: Budgets.name,
-          budgetId: Budgets.id,
-        })
-        .from(Budgets)
-        .rightJoin(Expenses, eq(Budgets.id, Expenses.budgetId))
-        .where(eq(Budgets.createdBy, email))
-        .orderBy(desc(Expenses.id));
-
-      setExpensesList(result || []);
-    } catch {
-      setExpensesList([]);
     }
   };
 
@@ -164,11 +131,14 @@ function Dashboard() {
               <p className="text-xs text-muted-foreground">
                 Create a category budget to start tracking expenses.
               </p>
-              <Link href="/dashboard/budgets" className="inline-block">
-                <Button size="sm" variant="outline">
-                  Create first budget
-                </Button>
-              </Link>
+              <CreateBudget
+                refreshData={() => getBudgetList()}
+                trigger={
+                  <Button size="sm" variant="outline">
+                    Create first budget
+                  </Button>
+                }
+              />
             </div>
           )}
         </div>

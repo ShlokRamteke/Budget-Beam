@@ -2,9 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import { useUser } from "@clerk/nextjs";
-import { desc, eq, getTableColumns, sql } from "drizzle-orm";
-import { db } from "@/Utils/dbConfig";
-import { Budgets, Expenses } from "@/Utils/schema";
 import CreateBudget from "./CreateBudget";
 import BudgetItem from "./BudgetItem";
 
@@ -24,22 +21,13 @@ function BudgetList() {
   const getBudgetList = async () => {
     setIsLoading(true);
     try {
-      const email = user?.primaryEmailAddress?.emailAddress;
-      if (!email) return;
-
-      const result = await db
-        .select({
-          ...getTableColumns(Budgets),
-          totalSpend: sql`coalesce(sum(${Expenses.amount}), 0)`.mapWith(Number),
-          totalItem: sql`count(${Expenses.id})`.mapWith(Number),
-        })
-        .from(Budgets)
-        .leftJoin(Expenses, eq(Budgets.id, Expenses.budgetId))
-        .where(eq(Budgets.createdBy, email))
-        .groupBy(Budgets.id)
-        .orderBy(desc(Budgets.id));
-
-      setBudgetList(result || []);
+      const res = await fetch("/api/budgets");
+      if (!res.ok) {
+        setBudgetList([]);
+        return;
+      }
+      const data = await res.json();
+      setBudgetList(data?.budgets || []);
     } catch {
       setBudgetList([]);
     } finally {

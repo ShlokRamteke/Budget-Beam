@@ -6,6 +6,7 @@ import { requireAuthenticatedEmail } from "@/Utils/authServer";
 import { serverDb } from "@/Utils/serverDb";
 import { Budgets, Expenses } from "@/Utils/schema";
 import { generateStructuredJson, isAiConfigured } from "@/lib/aiClient";
+import { checkRateLimit } from "@/lib/rateLimit";
 import {
   buildFallbackPacingNotes,
   computePacingMetrics,
@@ -71,6 +72,15 @@ export async function POST(req) {
     }
 
     if (!isAiConfigured()) {
+      return NextResponse.json({
+        source: "deterministic",
+        notes: fallbackNotes,
+        metrics,
+      });
+    }
+
+    const rate = checkRateLimit(`pacing-summary:${email}`, { limit: 15, windowMs: 60_000 });
+    if (!rate.allowed) {
       return NextResponse.json({
         source: "deterministic",
         notes: fallbackNotes,

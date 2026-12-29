@@ -10,6 +10,7 @@ import {
   isAiConfigured,
   normalizeAiError,
 } from "@/lib/aiClient";
+import { checkRateLimit } from "@/lib/rateLimit";
 
 const RequestSchema = z.object({
   query: z.string().trim().min(1).max(300),
@@ -36,6 +37,14 @@ function sanitizeIsoDate(val) {
 export async function POST(req) {
   const { email, response } = await requireAuthenticatedEmail();
   if (response) return response;
+
+  const rate = checkRateLimit(`query-filter:${email}`, { limit: 20, windowMs: 60_000 });
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: "Too many smart filter requests. Please wait a moment and try again." },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } }
+    );
+  }
 
   let body;
   try {

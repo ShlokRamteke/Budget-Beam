@@ -1,13 +1,12 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { PenBox } from "lucide-react";
-import EmojiPicker from "emoji-picker-react";
-import { eq } from "drizzle-orm";
 import { toast } from "sonner";
 import { useTheme } from "next-themes";
-import { db } from "@/Utils/dbConfig";
-import { Budgets } from "@/Utils/schema";
+
+const EmojiPicker = dynamic(() => import("emoji-picker-react"), { ssr: false });
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -46,22 +45,25 @@ function EditBudget({ budgetInfo, refreshData }) {
 
     setSubmitting(true);
     try {
-      const result = await db
-        .update(Budgets)
-        .set({
+      const res = await fetch(`/api/budgets/${encodeURIComponent(budgetInfo.id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
           name: name.trim(),
-          amount: String(amount),
+          amount: Number(amount),
           icon: emojiIcon,
-        })
-        .where(eq(Budgets.id, budgetInfo.id))
-        .returning();
-
-      if (result) {
-        setOpenEmojiPicker(false);
-        setOpen(false);
-        refreshData?.();
-        toast.success("Budget envelope updated.");
+        }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        toast.error(data?.error || "Could not update budget.");
+        return;
       }
+
+      setOpenEmojiPicker(false);
+      setOpen(false);
+      refreshData?.();
+      toast.success("Budget envelope updated.");
     } catch {
       toast.error("Could not update budget.");
     } finally {

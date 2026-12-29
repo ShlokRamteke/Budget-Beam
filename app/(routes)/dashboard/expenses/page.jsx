@@ -3,10 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useUser } from "@clerk/nextjs";
-import { desc, eq } from "drizzle-orm";
 import { Plus, Upload } from "lucide-react";
-import { db } from "@/Utils/dbConfig";
-import { Budgets, Expenses } from "@/Utils/schema";
 import ExpenseListTable from "./_components/ExpenseListTable";
 import { Button } from "@/components/ui/button";
 
@@ -26,24 +23,13 @@ function ExpensesScreen() {
   const getAllExpenses = async () => {
     setIsLoading(true);
     try {
-      const email = user?.primaryEmailAddress?.emailAddress;
-      if (!email) return;
-
-      const result = await db
-        .select({
-          id: Expenses.id,
-          name: Expenses.name,
-          amount: Expenses.amount,
-          createdAt: Expenses.createdAt,
-          budgetName: Budgets.name,
-          budgetId: Budgets.id,
-        })
-        .from(Budgets)
-        .rightJoin(Expenses, eq(Budgets.id, Expenses.budgetId))
-        .where(eq(Budgets.createdBy, email))
-        .orderBy(desc(Expenses.id));
-
-      setExpensesList(result || []);
+      const res = await fetch("/api/expenses");
+      if (!res.ok) {
+        setExpensesList([]);
+        return;
+      }
+      const data = await res.json();
+      setExpensesList(data?.expenses || []);
     } catch {
       setExpensesList([]);
     } finally {

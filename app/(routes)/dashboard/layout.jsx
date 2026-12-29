@@ -5,30 +5,24 @@ import SideNav from "./_components/SideNav";
 import DashboardHeader from "./_components/DashboardHeader";
 import { useUser } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
-import { Budgets } from "@/Utils/schema";
-import { eq } from "drizzle-orm";
-import { db } from "@/Utils/dbConfig";
 
 function Dashboardlayout({ children }) {
-  const { user } = useUser();
+  const { user, isLoaded } = useUser();
   const router = useRouter();
 
   useEffect(() => {
-    if (user?.primaryEmailAddress?.emailAddress) {
+    if (isLoaded && user?.primaryEmailAddress?.emailAddress) {
       checkUserBudgets();
     }
-  }, [user]);
+  }, [isLoaded, user]);
 
   const checkUserBudgets = async () => {
     try {
-      const email = user?.primaryEmailAddress?.emailAddress;
-      if (!email) return;
-      const result = await db
-        .select()
-        .from(Budgets)
-        .where(eq(Budgets.createdBy, email));
+      const res = await fetch("/api/budgets");
+      if (!res.ok) return;
+      const data = await res.json();
 
-      if (result?.length === 0) {
+      if (data?.budgets?.length === 0) {
         router.replace("/dashboard/budgets");
       }
     } catch {

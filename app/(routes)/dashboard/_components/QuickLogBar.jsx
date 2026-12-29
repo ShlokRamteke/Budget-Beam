@@ -2,11 +2,12 @@
 
 import React, { useRef, useState } from "react";
 import moment from "moment";
-import { AlertCircle, ImagePlus, Loader2, Sparkles, X } from "lucide-react";
+import { AlertCircle, ImagePlus, Loader2, Plus, Sparkles, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useCurrency } from "@/components/currency-provider";
+import CreateBudget from "../budgets/_components/CreateBudget";
 import { cn } from "@/lib/utils";
 
 const MAX_FILE_BYTES = 4 * 1024 * 1024;
@@ -182,6 +183,8 @@ function QuickLogBar({ budgetList = [], refreshData }) {
             onChange={(e) => setText(e.target.value)}
             placeholder="e.g. Paid 420 for Swiggy lunch yesterday"
             disabled={parsing || saving}
+            aria-invalid={Boolean(error && !draft) || undefined}
+            aria-describedby={error && !draft ? "quick-log-error" : undefined}
             className="w-full"
           />
         </div>
@@ -250,11 +253,29 @@ function QuickLogBar({ budgetList = [], refreshData }) {
 
       {error && (
         <div
+          id="quick-log-error"
           role="alert"
-          className="flex items-start gap-2 rounded-sm border border-stamp/40 bg-stamp/10 px-3 py-2 text-xs text-stamp"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-stamp/40 bg-stamp/10 px-3 py-2 text-xs text-stamp"
         >
-          <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-          <span>{error}</span>
+          <span className="flex items-start gap-2">
+            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+            <span>{error}</span>
+          </span>
+          {envelopeOptions.length === 0 && (
+            <CreateBudget
+              refreshData={refreshData}
+              onCreated={(budget) => {
+                setBudgets((prev) => [...prev, { id: budget.id, name: budget.name }]);
+                setError("");
+              }}
+              trigger={
+                <Button type="button" size="sm" variant="outline" className="h-7 gap-1 text-xs">
+                  <Plus className="h-3.5 w-3.5" />
+                  New envelope
+                </Button>
+              }
+            />
+          )}
         </div>
       )}
 
@@ -344,12 +365,37 @@ function QuickLogBar({ budgetList = [], refreshData }) {
             </div>
 
             <div>
-              <label
-                htmlFor="slip-budget"
-                className="block text-xs font-medium text-muted-foreground mb-1"
-              >
-                Budget Envelope
-              </label>
+              <div className="flex items-center justify-between mb-1">
+                <label
+                  htmlFor="slip-budget"
+                  className="block text-xs font-medium text-muted-foreground"
+                >
+                  Budget Envelope
+                </label>
+                <CreateBudget
+                  refreshData={refreshData}
+                  onCreated={(budget) => {
+                    const entry = { id: budget.id, name: budget.name };
+                    setBudgets((prev) => {
+                      const base = prev.length > 0 ? prev : budgetList;
+                      return base.some((b) => b.id === budget.id) ? base : [...base, entry];
+                    });
+                    setDraft((prev) =>
+                      prev ? { ...prev, budgetId: String(budget.id) } : prev
+                    );
+                  }}
+                  trigger={
+                    <button
+                      type="button"
+                      disabled={saving}
+                      className="inline-flex min-h-6 items-center gap-0.5 rounded-sm px-1.5 text-xs font-semibold text-primary hover:underline disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <Plus className="h-3 w-3" />
+                      New
+                    </button>
+                  }
+                />
+              </div>
               <select
                 id="slip-budget"
                 value={draft.budgetId}
@@ -358,7 +404,9 @@ function QuickLogBar({ budgetList = [], refreshData }) {
                 }
                 disabled={saving}
                 required
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                aria-invalid={Boolean(error && !draft.budgetId) || undefined}
+                aria-describedby={error && !draft.budgetId ? "quick-log-error" : undefined}
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-base sm:text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <option value="">Select envelope...</option>
                 {envelopeOptions.map((b) => (

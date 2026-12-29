@@ -10,6 +10,7 @@ import {
   isAiConfigured,
   normalizeAiError,
 } from "@/lib/aiClient";
+import { checkRateLimit } from "@/lib/rateLimit";
 
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 const ALLOWED_MIME_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
@@ -45,6 +46,14 @@ function findMatchingRule(text, rules) {
 export async function POST(req) {
   const { email, response } = await requireAuthenticatedEmail();
   if (response) return response;
+
+  const rate = checkRateLimit(`quick-log:${email}`, { limit: 20, windowMs: 60_000 });
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: "Too many quick-log requests. Please wait a moment and try again." },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } }
+    );
+  }
 
   let text = "";
   let currencyCode = "INR";

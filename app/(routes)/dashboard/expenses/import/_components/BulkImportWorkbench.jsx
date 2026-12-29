@@ -9,6 +9,7 @@ import {
   FileSpreadsheet,
   Images,
   Loader2,
+  Plus,
   Sparkles,
   Upload,
 } from "lucide-react";
@@ -16,6 +17,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useCurrency } from "@/components/currency-provider";
+import CreateBudget from "../../../budgets/_components/CreateBudget";
 import { parseCsvText, parseRawLines } from "@/lib/importParsers";
 import { cn } from "@/lib/utils";
 
@@ -377,10 +379,30 @@ function BulkImportWorkbench() {
         {error && (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-sm border border-stamp/40 bg-stamp/10 px-3 py-2 text-xs text-stamp"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-stamp/40 bg-stamp/10 px-3 py-2 text-xs text-stamp"
           >
-            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-            <span>{error}</span>
+            <span className="flex items-start gap-2">
+              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+              <span>{error}</span>
+            </span>
+            {error.toLowerCase().includes("envelope first") && (
+              <CreateBudget
+                onCreated={(budget) => {
+                  setBudgets((prev) =>
+                    prev.some((b) => b.id === budget.id)
+                      ? prev
+                      : [...prev, { id: budget.id, name: budget.name }]
+                  );
+                  setError("");
+                }}
+                trigger={
+                  <Button type="button" size="sm" variant="outline" className="h-7 gap-1 text-xs">
+                    <Plus className="h-3.5 w-3.5" />
+                    New envelope
+                  </Button>
+                }
+              />
+            )}
           </div>
         )}
 
@@ -429,9 +451,17 @@ function BulkImportWorkbench() {
                 {summary.classifiedByAi} classified by AI
                 {summary.skippedCount > 0 ? ` · ${summary.skippedCount} credits/blank skipped` : ""}
               </p>
+              <p className="text-xs text-muted-foreground">
+                Toggle <span className="font-semibold text-foreground">Rule</span> on any row to remember its merchant for future imports.
+              </p>
               {!summary.aiConfigured && summary.unmatched > 0 && (
                 <p className="text-xs text-stamp">
                   GEMINI_API_KEY is not configured — assign unmatched rows manually below.
+                </p>
+              )}
+              {summary.cappedMerchants > 0 && (
+                <p className="text-xs text-stamp tabular-nums">
+                  {summary.cappedMerchants} unique merchant{summary.cappedMerchants === 1 ? "" : "s"} exceeded the per-batch AI limit (175) — assign those rows manually or split the upload into smaller batches.
                 </p>
               )}
             </div>
@@ -443,6 +473,22 @@ function BulkImportWorkbench() {
               <Button type="button" size="sm" variant="outline" onClick={skipDuplicates}>
                 Skip duplicates
               </Button>
+              <CreateBudget
+                onCreated={(budget) => {
+                  setBudgets((prev) =>
+                    prev.some((b) => b.id === budget.id)
+                      ? prev
+                      : [...prev, { id: budget.id, name: budget.name }]
+                  );
+                  setBulkBudgetId(String(budget.id));
+                }}
+                trigger={
+                  <Button type="button" size="sm" variant="outline" className="gap-1">
+                    <Plus className="h-3.5 w-3.5" />
+                    New envelope
+                  </Button>
+                }
+              />
               <div className="flex items-center gap-1.5">
                 <select
                   aria-label="Assign selected rows to envelope"
@@ -502,15 +548,17 @@ function BulkImportWorkbench() {
                       )}
                     >
                       <td className="py-2.5 pr-2" data-label="Include">
-                        <input
-                          type="checkbox"
-                          checked={row.selected}
-                          onChange={(e) =>
-                            updateRow(row.rowId, { selected: e.target.checked })
-                          }
-                          aria-label={`Include ${row.name}`}
-                          className="h-4 w-4 rounded-sm border-input"
-                        />
+                        <label className="inline-flex min-h-8 min-w-8 cursor-pointer items-center justify-center rounded-sm hover:bg-secondary/60">
+                          <input
+                            type="checkbox"
+                            checked={row.selected}
+                            onChange={(e) =>
+                              updateRow(row.rowId, { selected: e.target.checked })
+                            }
+                            aria-label={`Include ${row.name}`}
+                            className="h-4 w-4 rounded-sm border-input"
+                          />
+                        </label>
                       </td>
                       <td className="py-2.5 px-2" data-label="Item">
                         <Input
@@ -552,7 +600,7 @@ function BulkImportWorkbench() {
                             updateRow(row.rowId, { budgetId: e.target.value })
                           }
                           aria-label={`Envelope for ${row.name}`}
-                          className="flex h-9 w-full rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          className="flex h-9 w-full rounded-md border border-input bg-background px-2 text-base sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                           <option value="">Select...</option>
                           {budgets.map((b) => (
@@ -563,19 +611,21 @@ function BulkImportWorkbench() {
                         </select>
                       </td>
                       <td className="py-2.5 px-2 text-center" data-label="Save rule">
-                        <input
-                          type="checkbox"
-                          checked={row.rememberRule}
-                          onChange={(e) =>
-                            updateRow(row.rowId, {
-                              rememberRule: e.target.checked,
-                            })
-                          }
-                          disabled={!row.budgetId}
-                          title="Save merchant rule for future imports"
-                          aria-label={`Save merchant rule for ${row.name}`}
-                          className="h-4 w-4 rounded-sm border-input"
-                        />
+                        <label className="inline-flex min-h-8 min-w-8 cursor-pointer items-center justify-center rounded-sm hover:bg-secondary/60">
+                          <input
+                            type="checkbox"
+                            checked={row.rememberRule}
+                            onChange={(e) =>
+                              updateRow(row.rowId, {
+                                rememberRule: e.target.checked,
+                              })
+                            }
+                            disabled={!row.budgetId}
+                            title="Save merchant rule for future imports"
+                            aria-label={`Save merchant rule for ${row.name}`}
+                            className="h-4 w-4 rounded-sm border-input"
+                          />
+                        </label>
                       </td>
                       <td className="py-2.5 pl-2" data-label="Status">
                         <span

@@ -10,6 +10,7 @@ import {
   isAiConfigured,
   normalizeAiError,
 } from "@/lib/aiClient";
+import { checkRateLimit } from "@/lib/rateLimit";
 import { computeExpenseFingerprint } from "@/lib/fingerprint";
 import {
   extractCandidatesFromPdfBuffer,
@@ -19,6 +20,7 @@ import {
 
 const MAX_ROWS = 500;
 const CHUNK_SIZE = 35;
+const MAX_AI_CHUNKS = 5;
 const MAX_PDF_BYTES = 4 * 1024 * 1024;
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 const MAX_RECEIPT_IMAGES = 5;
@@ -74,6 +76,14 @@ function chunkArray(arr, size) {
 export async function POST(req) {
   const { email, response } = await requireAuthenticatedEmail();
   if (response) return response;
+
+  const rate = checkRateLimit(`bulk-parse:${email}`, { limit: 6, windowMs: 60_000 });
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: "Too many bulk import requests. Please wait a moment and try again." },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } }
+    );
+  }
 
   const fallbackDate = moment().format("DD/MM/YYYY");
   let candidates = [];
@@ -277,8 +287,12 @@ export async function POST(req) {
     ];
 
     const aiMap = new Map();
-    if (uniqueMerchantKeys.length > 0 && isAiConfigured()) {
-      const chunks = chunkArray(uniqueMerchantKeys, CHUNK_SIZE);
+    const maxAiMerchants = CHUNK_SIZE * MAX_AI_CHUNKS;
+    const merchantsForAi = uniqueMerchantKeys.slice(0, maxAiMerchants);
+    const cappedMerchants = Math.max(0, uniqueMerchantKeys.length - merchantsForAi.length);
+
+    if (merchantsForAi.length > 0 && isAiConfigured()) {
+      const chunks = chunkArray(merchantsForAi, CHUNK_SIZE);
       for (const chunk of chunks) {
         const result = await generateStructuredJson({
           contents: [
@@ -333,7 +347,8 @@ export async function POST(req) {
       matchedByRules: finalRows.filter((r) => r.matchSource === "rule").length,
       classifiedByAi: finalRows.filter((r) => r.matchSource === "ai").length,
       unmatched: finalRows.filter((r) => r.matchSource === "unmatched").length,
-      uniqueMerchantsSentToAi: isAiConfigured() ? uniqueMerchantKeys.length : 0,
+      uniqueMerchantsSentToAi: isAiConfigured() ? merchantsForAi.length : 0,
+      cappedMerchants,
       aiCalls,
       aiConfigured: isAiConfigured(),
       skippedCount,

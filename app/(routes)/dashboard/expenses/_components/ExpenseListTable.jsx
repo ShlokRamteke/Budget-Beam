@@ -3,11 +3,8 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import moment from "moment";
-import { eq } from "drizzle-orm";
 import { Loader2, Search, Sparkles, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
-import { db } from "@/Utils/dbConfig";
-import { Expenses } from "@/Utils/schema";
 import { useCurrency } from "@/components/currency-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -120,15 +117,17 @@ function ExpenseListTable({
   const deleteExpense = async (expense) => {
     setDeletingId(expense.id);
     try {
-      const result = await db
-        .delete(Expenses)
-        .where(eq(Expenses.id, expense.id))
-        .returning();
-
-      if (result) {
-        toast.success(`Deleted "${expense.name}".`);
-        refreshData?.();
+      const res = await fetch(`/api/expenses/${encodeURIComponent(expense.id)}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        toast.error(data?.error || "Could not delete expense.");
+        return;
       }
+
+      toast.success(`Deleted "${expense.name}".`);
+      refreshData?.();
     } catch {
       toast.error("Could not delete expense.");
     } finally {
@@ -143,7 +142,7 @@ function ExpenseListTable({
           <h2 className="font-display text-lg font-bold text-foreground">
             {title}
           </h2>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-muted-foreground" aria-live="polite">
             {filteredExpenses.length}{" "}
             {filteredExpenses.length === 1 ? "entry" : "entries"} recorded
           </p>
@@ -164,6 +163,7 @@ function ExpenseListTable({
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && query.trim()) {
                     e.preventDefault();
+                    if (e.nativeEvent.isComposing || e.keyCode === 229) return;
                     runSmartFilter();
                   }
                 }}
