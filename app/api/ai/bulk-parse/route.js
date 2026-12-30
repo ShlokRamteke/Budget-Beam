@@ -24,7 +24,12 @@ const MAX_AI_CHUNKS = 5;
 const MAX_PDF_BYTES = 4 * 1024 * 1024;
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 const MAX_RECEIPT_IMAGES = 5;
-const ALLOWED_IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
+const ALLOWED_RECEIPT_TYPES = new Set([
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "application/pdf",
+]);
 
 const CandidateRowSchema = z.object({
   rawText: z.string().trim().max(300).optional().default(""),
@@ -50,7 +55,8 @@ const MerchantBatchResponseSchema = z.object({
 });
 
 const ReceiptExtractionSchema = z.object({
-  name: z.string().trim().min(1),
+  itemName: z.string().trim().min(1),
+  merchant: z.string().trim().nullable().optional(),
   amount: z.number().finite().positive(),
   createdAt: z.string().trim().min(1),
 });
@@ -149,7 +155,7 @@ export async function POST(req) {
           return NextResponse.json(
             {
               error:
-                "This PDF appears to be scanned/image-only. Switch to the Receipt Images tab and upload screenshots instead.",
+                "This PDF appears to be scanned/image-only. Switch to the Receipts / PDFs tab to parse it directly with AI.",
             },
             { status: 422 }
           );
@@ -168,7 +174,7 @@ export async function POST(req) {
       } else if (multiFiles.length > 0) {
         if (multiFiles.length > MAX_RECEIPT_IMAGES) {
           return NextResponse.json(
-            { error: `Upload at most ${MAX_RECEIPT_IMAGES} receipt images per batch.` },
+            { error: `Upload at most ${MAX_RECEIPT_IMAGES} receipt files per batch.` },
             { status: 400 }
           );
         }
@@ -179,45 +185,59 @@ export async function POST(req) {
           );
         }
 
-        for (const img of multiFiles) {
-          if (!ALLOWED_IMAGE_TYPES.has(img.type)) {
+        for (const doc of multiFiles) {
+          const isPdfByExt = doc.name?.toLowerCase().endsWith(".pdf");
+          const mimeType =
+            doc.type && ALLOWED_RECEIPT_TYPES.has(doc.type)
+              ? doc.type
+              : isPdfByExt
+              ? "application/pdf"
+              : "";
+
+          if (!mimeType) {
             return NextResponse.json(
-              { error: `Unsupported image type for ${img.name}. Use PNG, JPEG, or WebP.` },
+              { error: `Unsupported file type for ${doc.name}. Use PNG, JPEG, WebP, or PDF.` },
               { status: 400 }
             );
           }
-          if (img.size > MAX_IMAGE_BYTES) {
+          if (doc.size > MAX_IMAGE_BYTES) {
             return NextResponse.json(
-              { error: `${img.name} exceeds the 4 MB image limit.` },
+              { error: `${doc.name} exceeds the 4 MB file limit.` },
               { status: 413 }
             );
           }
-          const buffer = Buffer.from(await img.arrayBuffer());
+          const buffer = Buffer.from(await doc.arrayBuffer());
           const extracted = await generateStructuredJson({
             contents: [
               {
                 inlineData: {
-                  mimeType: img.type,
+                  mimeType,
                   data: buffer.toString("base64"),
                 },
               },
-              `Today is ${fallbackDate} (DD/MM/YYYY). Extract merchant/item name, positive total amount, and date in DD/MM/YYYY from this receipt or UPI screenshot.`,
+              `Today is ${fallbackDate} (DD/MM/YYYY). Extract the expense from this receipt, UPI screenshot, or PDF bill.
+- itemName: the actual purchased product or service (concise 3-8 words from the line items table). For e-commerce/tax invoices (e.g. Amazon, Flipkart, Myntra), NEVER use generic seller legal names like "Cocoblu Retail Limited", "Clicktech Retail", "Appario Retail", or "SuperComNet" as itemName. Only use the store/merchant name if no line items are listed (e.g. a plain UPI transfer screenshot).
+- merchant: the seller/store/brand name if shown (else null).
+- amount: positive final total paid (including tax/shipping, after discounts).
+- createdAt: invoice/payment date in DD/MM/YYYY.`,
             ],
             schema: ReceiptExtractionSchema,
             systemInstruction:
-              "You extract a single expense entry from a receipt or UPI screenshot.",
+              "You extract a single expense entry from a receipt, UPI screenshot, or PDF bill. Always prefer the actual purchased product/item description over marketplace seller legal names.",
           });
           aiCalls += 1;
           candidates.push({
-            rawText: img.name || "Receipt image",
-            name: extracted.name,
+            rawText: extracted.merchant || doc.name || "Receipt file",
+            name: extracted.itemName,
+            merchant: extracted.merchant || null,
+            preserveName: true,
             amount: extracted.amount,
             createdAt: normalizeDateToDDMMYYYY(extracted.createdAt, fallbackDate),
           });
         }
       } else {
         return NextResponse.json(
-          { error: "Attach a PDF statement or receipt images to parse." },
+          { error: "Attach a statement PDF or receipt images/PDFs to parse." },
           { status: 400 }
         );
       }
@@ -266,6 +286,8 @@ export async function POST(req) {
         rowId: `row-${idx}`,
         rawText: row.rawText,
         name: row.name,
+        merchant: row.merchant || null,
+        preserveName: Boolean(row.preserveName),
         merchantKey,
         amount: Math.round(Number(row.amount) * 100) / 100,
         createdAt: row.createdAt,
@@ -290,31 +312,38 @@ export async function POST(req) {
     const maxAiMerchants = CHUNK_SIZE * MAX_AI_CHUNKS;
     const merchantsForAi = uniqueMerchantKeys.slice(0, maxAiMerchants);
     const cappedMerchants = Math.max(0, uniqueMerchantKeys.length - merchantsForAi.length);
+    let aiError = "";
 
     if (merchantsForAi.length > 0 && isAiConfigured()) {
       const chunks = chunkArray(merchantsForAi, CHUNK_SIZE);
       for (const chunk of chunks) {
-        const result = await generateStructuredJson({
-          contents: [
-            `Available budget envelopes (pick one id or null if unsure): ${JSON.stringify(budgets)}.`,
-            `Unique merchant keys to classify: ${JSON.stringify(chunk)}.`,
-            "Return one item per merchantKey with: merchantKey (exact input string), cleanName (short readable merchant label), budgetId (valid envelope id or null), and confidence (high|medium|low).",
-          ].join("\n"),
-          schema: MerchantBatchResponseSchema,
-          systemInstruction:
-            "You categorize unique bank/UPI merchant strings into the user's named budget envelopes. Never invent budgetIds outside the provided list.",
-        });
-        aiCalls += 1;
-        for (const item of result.items) {
-          const validId =
-            item.budgetId !== null && validBudgetIds.has(item.budgetId)
-              ? item.budgetId
-              : null;
-          aiMap.set(item.merchantKey.toLowerCase(), {
-            cleanName: item.cleanName,
-            budgetId: validId,
-            confidence: item.confidence,
+        try {
+          const result = await generateStructuredJson({
+            contents: [
+              `Available budget envelopes (pick one id or null if unsure): ${JSON.stringify(budgets)}.`,
+              `Unique merchant keys to classify: ${JSON.stringify(chunk)}.`,
+              "Return one item per merchantKey with: merchantKey (exact input string), cleanName (short readable merchant label), budgetId (valid envelope id or null), and confidence (high|medium|low).",
+            ].join("\n"),
+            schema: MerchantBatchResponseSchema,
+            systemInstruction:
+              "You categorize unique bank/UPI merchant strings into the user's named budget envelopes. Never invent budgetIds outside the provided list.",
           });
+          aiCalls += 1;
+          for (const item of result.items) {
+            const validId =
+              item.budgetId !== null && validBudgetIds.has(item.budgetId)
+                ? item.budgetId
+                : null;
+            aiMap.set(item.merchantKey.toLowerCase(), {
+              cleanName: item.cleanName,
+              budgetId: validId,
+              confidence: item.confidence,
+            });
+          }
+        } catch (err) {
+          // Keep deterministically parsed rows & rule matches if AI is temporarily busy
+          aiError = normalizeAiError(err).message;
+          break;
         }
       }
     }
@@ -324,10 +353,13 @@ export async function POST(req) {
         return row;
       }
       const classified = aiMap.get(row.merchantKey.toLowerCase());
+      const resolvedName = row.preserveName
+        ? row.name
+        : classified?.cleanName || row.name;
       if (classified && classified.budgetId !== null) {
         return {
           ...row,
-          name: classified.cleanName || row.name,
+          name: resolvedName,
           budgetId: classified.budgetId,
           matchSource: "ai",
           confidence: classified.confidence,
@@ -335,7 +367,7 @@ export async function POST(req) {
       }
       return {
         ...row,
-        name: classified?.cleanName || row.name,
+        name: resolvedName,
         matchSource: "unmatched",
         confidence: classified?.confidence || null,
       };
@@ -351,6 +383,7 @@ export async function POST(req) {
       cappedMerchants,
       aiCalls,
       aiConfigured: isAiConfigured(),
+      aiError,
       skippedCount,
     };
 

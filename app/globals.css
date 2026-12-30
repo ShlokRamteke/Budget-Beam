@@ -201,7 +201,8 @@
   }
 
   .ledger-table tbody td > input:not([type="checkbox"]),
-  .ledger-table tbody td > select {
+  .ledger-table tbody td > select,
+  .ledger-table tbody td > div {
     max-inline-size: 65%;
     min-inline-size: 0;
   }
