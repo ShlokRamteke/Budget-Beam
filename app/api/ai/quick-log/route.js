@@ -10,10 +10,16 @@ import {
   isAiConfigured,
   normalizeAiError,
 } from "@/lib/aiClient";
+import { normalizeDateToDDMMYYYY } from "@/lib/importParsers";
 import { checkRateLimit } from "@/lib/rateLimit";
 
-const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
-const ALLOWED_MIME_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
+const MAX_FILE_BYTES = 4 * 1024 * 1024;
+const ALLOWED_MIME_TYPES = new Set([
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "application/pdf",
+]);
 
 const QuickLogRequestSchema = z.object({
   text: z.string().trim().max(1000).optional().default(""),
@@ -31,7 +37,7 @@ const QuickLogDraftSchema = z.object({
 });
 
 function normalizeDate(value, fallback) {
-  return moment(value, "DD/MM/YYYY", true).isValid() ? value : fallback;
+  return normalizeDateToDDMMYYYY(value, fallback);
 }
 
 function findMatchingRule(text, rules) {
@@ -85,22 +91,30 @@ export async function POST(req) {
       ({ text, currencyCode, todayIso } = parsedFields.data);
 
       if (file && typeof file !== "string" && file.size > 0) {
-        if (!ALLOWED_MIME_TYPES.has(file.type)) {
+        const isPdfByExt = file.name?.toLowerCase().endsWith(".pdf");
+        const mimeType =
+          file.type && ALLOWED_MIME_TYPES.has(file.type)
+            ? file.type
+            : isPdfByExt
+            ? "application/pdf"
+            : "";
+
+        if (!mimeType) {
           return NextResponse.json(
-            { error: "Unsupported image type. Use PNG, JPEG, or WebP." },
+            { error: "Unsupported file type. Use PNG, JPEG, WebP, or PDF." },
             { status: 400 }
           );
         }
-        if (file.size > MAX_IMAGE_BYTES) {
+        if (file.size > MAX_FILE_BYTES) {
           return NextResponse.json(
-            { error: "Receipt image must be 4 MB or smaller." },
+            { error: "Receipt image or PDF must be 4 MB or smaller." },
             { status: 413 }
           );
         }
         const buffer = Buffer.from(await file.arrayBuffer());
         imagePart = {
           inlineData: {
-            mimeType: file.type,
+            mimeType,
             data: buffer.toString("base64"),
           },
         };
@@ -125,7 +139,7 @@ export async function POST(req) {
 
   if (!text && !imagePart) {
     return NextResponse.json(
-      { error: "Enter an expense note or attach a receipt image." },
+      { error: "Enter an expense note or attach a receipt image or PDF." },
       { status: 400 }
     );
   }
@@ -172,8 +186,8 @@ export async function POST(req) {
       `Today is ${todayFormatted} (DD/MM/YYYY). Default currency is ${currencyCode}.`,
       `Available budget envelopes (pick one id or null if unsure): ${JSON.stringify(budgets)}.`,
       ruleHint,
-      text ? `User note: ${text}` : "Extract the expense from the attached receipt or payment screenshot.",
-      "Return one expense JSON object: concise merchant/item name, positive numeric amount, createdAt in DD/MM/YYYY (resolve relative dates like yesterday against today), matching budgetId or null, confidence (high|medium|low), and a short one-sentence reason.",
+      text ? `User note: ${text}` : "Extract the expense from the attached receipt, payment screenshot, or PDF bill.",
+      "Return one expense JSON object: concise item/product name (3-8 words from line items — for e-commerce/tax invoices like Amazon or Flipkart, NEVER use generic seller legal names like 'Cocoblu Retail Limited', 'Clicktech Retail', or 'Appario'; only use the merchant name when no item is listed, such as a plain UPI screenshot), positive numeric final total amount, createdAt in DD/MM/YYYY (resolve relative dates like yesterday against today), matching budgetId or null, confidence (high|medium|low), and a short one-sentence reason.",
     ].join("\n");
 
     const contents = imagePart ? [imagePart, prompt] : prompt;
@@ -182,7 +196,7 @@ export async function POST(req) {
       contents,
       schema: QuickLogDraftSchema,
       systemInstruction:
-        "You extract structured personal expense entries from short notes or receipt/UPI screenshots. Never invent budgetIds outside the provided list.",
+        "You extract structured personal expense entries from short notes, receipt/UPI screenshots, or PDF bills. Always prefer the actual purchased product/item name over generic marketplace seller names. Never invent budgetIds outside the provided list.",
     });
 
     const draft = {

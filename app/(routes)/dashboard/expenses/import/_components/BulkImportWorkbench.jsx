@@ -22,12 +22,17 @@ import { parseCsvText, parseRawLines } from "@/lib/importParsers";
 import { cn } from "@/lib/utils";
 
 const MAX_FILE_BYTES = 4 * 1024 * 1024;
-const MAX_RECEIPT_IMAGES = 5;
-const ALLOWED_IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
+const MAX_RECEIPT_FILES = 5;
+const ALLOWED_RECEIPT_TYPES = new Set([
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "application/pdf",
+]);
 
 const TABS = [
-  { id: "file", label: "CSV / PDF File", icon: FileSpreadsheet },
-  { id: "images", label: "Receipt Images", icon: Images },
+  { id: "file", label: "Bank CSV / Statement PDF", icon: FileSpreadsheet },
+  { id: "images", label: "Receipts / PDFs", icon: Images },
   { id: "paste", label: "Paste Lines", icon: ClipboardPaste },
 ];
 
@@ -121,7 +126,7 @@ function BulkImportWorkbench() {
         }
       } else if (tab === "images") {
         if (selectedImages.length === 0) {
-          setError("Attach 1 to 5 receipt or UPI screenshots first.");
+          setError("Attach 1 to 5 receipt images or PDF bills first.");
           return;
         }
         const formData = new FormData();
@@ -247,15 +252,17 @@ function BulkImportWorkbench() {
 
   const handleImagesChange = (e) => {
     const files = Array.from(e.target.files || []);
-    if (files.length > MAX_RECEIPT_IMAGES) {
-      setError(`Select at most ${MAX_RECEIPT_IMAGES} receipt images per batch.`);
+    if (files.length > MAX_RECEIPT_FILES) {
+      setError(`Select at most ${MAX_RECEIPT_FILES} receipt files per batch.`);
       return;
     }
-    const invalid = files.find(
-      (f) => !ALLOWED_IMAGE_TYPES.has(f.type) || f.size > MAX_FILE_BYTES
-    );
+    const invalid = files.find((f) => {
+      const isPdfByExt = f.name?.toLowerCase().endsWith(".pdf");
+      const validType = ALLOWED_RECEIPT_TYPES.has(f.type) || isPdfByExt;
+      return !validType || f.size > MAX_FILE_BYTES;
+    });
     if (invalid) {
-      setError(`${invalid.name} must be a PNG, JPEG, or WebP under 4 MB.`);
+      setError(`${invalid.name} must be a PNG, JPEG, WebP, or PDF under 4 MB.`);
       return;
     }
     setError("");
@@ -329,18 +336,18 @@ function BulkImportWorkbench() {
               <Images className="h-6 w-6 text-primary" />
               <span className="text-sm font-semibold text-foreground">
                 {selectedImages.length > 0
-                  ? `${selectedImages.length} receipt image(s) selected`
-                  : "Upload up to 5 receipt or UPI screenshots"}
+                  ? `${selectedImages.length} receipt / PDF file(s) selected`
+                  : "Upload up to 5 receipt images or PDF bills"}
               </span>
               <span className="text-xs text-muted-foreground">
-                PNG, JPEG, or WebP · Max 4 MB each
+                PNG, JPEG, WebP, or PDF (1 expense per file) · Max 4 MB each
               </span>
               <input
                 ref={imagesRef}
                 id="bulk-images-input"
                 type="file"
                 multiple
-                accept="image/png,image/jpeg,image/webp"
+                accept="image/png,image/jpeg,image/webp,application/pdf,.pdf"
                 className="sr-only"
                 onChange={handleImagesChange}
               />
@@ -459,6 +466,11 @@ function BulkImportWorkbench() {
                   GEMINI_API_KEY is not configured — assign unmatched rows manually below.
                 </p>
               )}
+              {summary.aiError && (
+                <p className="text-xs text-stamp">
+                  {summary.aiError} Your parsed rows are still staged below for manual assignment.
+                </p>
+              )}
               {summary.cappedMerchants > 0 && (
                 <p className="text-xs text-stamp tabular-nums">
                   {summary.cappedMerchants} unique merchant{summary.cappedMerchants === 1 ? "" : "s"} exceeded the per-batch AI limit (175) — assign those rows manually or split the upload into smaller batches.
@@ -561,14 +573,21 @@ function BulkImportWorkbench() {
                         </label>
                       </td>
                       <td className="py-2.5 px-2" data-label="Item">
-                        <Input
-                          value={row.name}
-                          onChange={(e) =>
-                            updateRow(row.rowId, { name: e.target.value })
-                          }
-                          aria-label={`Item name for ${row.rowId}`}
-                          className="h-9 text-sm"
-                        />
+                        <div className="space-y-1 min-w-0 w-full">
+                          <Input
+                            value={row.name}
+                            onChange={(e) =>
+                              updateRow(row.rowId, { name: e.target.value })
+                            }
+                            aria-label={`Item name for ${row.rowId}`}
+                            className="h-9 text-sm"
+                          />
+                          {row.merchant && row.merchant.toLowerCase() !== row.name.toLowerCase() && (
+                            <p className="text-xs text-muted-foreground truncate">
+                              {row.merchant}
+                            </p>
+                          )}
+                        </div>
                       </td>
                       <td className="py-2.5 px-2" data-label="Amount">
                         <Input

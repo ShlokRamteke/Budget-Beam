@@ -11,7 +11,12 @@ import CreateBudget from "../budgets/_components/CreateBudget";
 import { cn } from "@/lib/utils";
 
 const MAX_FILE_BYTES = 4 * 1024 * 1024;
-const ACCEPTED_TYPES = ["image/png", "image/jpeg", "image/webp"];
+const ACCEPTED_TYPES = [
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "application/pdf",
+];
 
 const CONFIDENCE_STYLES = {
   high: "border-clearance/40 bg-clearance/10 text-clearance",
@@ -19,7 +24,7 @@ const CONFIDENCE_STYLES = {
   low: "border-stamp/40 bg-stamp/10 text-stamp",
 };
 
-function QuickLogBar({ budgetList = [], refreshData }) {
+function QuickLogBar({ budgetList = [], defaultBudgetId = null, refreshData }) {
   const { currency } = useCurrency();
   const fileInputRef = useRef(null);
 
@@ -49,13 +54,14 @@ function QuickLogBar({ budgetList = [], refreshData }) {
     const selected = e.target.files?.[0];
     if (!selected) return;
 
-    if (!ACCEPTED_TYPES.includes(selected.type)) {
-      setError("Unsupported image type. Use PNG, JPEG, or WebP.");
+    const isPdfByExt = selected.name?.toLowerCase().endsWith(".pdf");
+    if (!ACCEPTED_TYPES.includes(selected.type) && !isPdfByExt) {
+      setError("Unsupported file type. Use PNG, JPEG, WebP, or PDF.");
       clearFile();
       return;
     }
     if (selected.size > MAX_FILE_BYTES) {
-      setError("Receipt image must be 4 MB or smaller.");
+      setError("Receipt image or PDF must be 4 MB or smaller.");
       clearFile();
       return;
     }
@@ -109,7 +115,11 @@ function QuickLogBar({ budgetList = [], refreshData }) {
         name: data.draft.name,
         amount: String(data.draft.amount),
         createdAt: data.draft.createdAt,
-        budgetId: data.draft.budgetId ? String(data.draft.budgetId) : "",
+        budgetId: defaultBudgetId
+          ? String(defaultBudgetId)
+          : data.draft.budgetId
+          ? String(data.draft.budgetId)
+          : "",
         confidence: data.draft.confidence,
         reason: data.draft.reason,
       });
@@ -192,10 +202,10 @@ function QuickLogBar({ budgetList = [], refreshData }) {
         <input
           ref={fileInputRef}
           type="file"
-          accept="image/png,image/jpeg,image/webp"
+          accept="image/png,image/jpeg,image/webp,application/pdf,.pdf"
           onChange={handleFileChange}
           className="sr-only"
-          aria-label="Attach receipt or UPI screenshot"
+          aria-label="Attach receipt image or PDF bill"
         />
 
         <div className="flex items-center gap-2">
@@ -205,10 +215,10 @@ function QuickLogBar({ budgetList = [], refreshData }) {
             onClick={() => fileInputRef.current?.click()}
             disabled={parsing || saving}
             className="gap-1.5 shrink-0"
-            aria-label="Attach receipt image"
+            aria-label="Attach receipt image or PDF"
           >
             <ImagePlus className="h-4 w-4" />
-            <span className="sm:hidden lg:inline">Receipt</span>
+            <span className="sm:hidden lg:inline">Image / PDF</span>
           </Button>
 
           <Button

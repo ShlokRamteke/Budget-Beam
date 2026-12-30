@@ -6,7 +6,7 @@ import { useUser } from "@clerk/nextjs";
 import { ArrowLeft, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import BudgetItem from "../../budgets/_components/BudgetItem";
-import AddExpense from "../_components/AddExpense";
+import QuickLogBar from "../../_components/QuickLogBar";
 import ExpenseListTable from "../_components/ExpenseListTable";
 import EditBudget from "../_components/EditBudget";
 import { Button } from "@/components/ui/button";
@@ -138,6 +138,14 @@ function BudgetExpensesScreen({ params }) {
         )}
       </div>
 
+      {budgetInfo && (
+        <QuickLogBar
+          budgetList={[budgetInfo]}
+          defaultBudgetId={budgetInfo.id}
+          refreshData={() => getBudgetInfo()}
+        />
+      )}
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-5 space-y-5">
           {isLoading ? (
@@ -148,13 +156,6 @@ function BudgetExpensesScreen({ params }) {
             <div className="rounded-md border border-border bg-surface p-6 text-sm text-muted-foreground">
               Budget envelope not found or you do not have access to view it.
             </div>
-          )}
-
-          {budgetInfo && (
-            <AddExpense
-              budgetId={budgetInfo.id}
-              refreshData={() => getBudgetInfo()}
-            />
           )}
         </div>
 
